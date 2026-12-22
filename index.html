@@ -124,7 +124,7 @@ header.dk .btn.pri{background:var(--white);color:var(--ink)}
 @media(max-width:900px){
   .hero{grid-template-columns:1fr;min-height:0}
   .hero figure{order:-1;height:47svh;min-height:330px}
-  .hero figure img{object-position:50% 62%}
+  .hero figure img{object-position:50% 52%}
   .hero figure::after{content:"";position:absolute;inset:0 0 auto;height:120px;background:linear-gradient(180deg,rgba(0,0,0,.5),transparent)}
   .hero figure figcaption{display:none}
   .hero .copy{padding:26px var(--pad) 36px}
@@ -236,7 +236,7 @@ a.br:hover .arr{transform:rotate(-45deg);background:var(--ox);border-color:var(-
 
 /* 7 · THE PROMISE + CTA: what do I do next? */
 .cta{position:relative;min-height:100svh;display:flex;align-items:flex-end;color:var(--white);overflow:hidden;background:#151515;isolation:isolate;padding:clamp(120px,12vw,180px) 0 clamp(60px,7vw,110px)}
-.ctabg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 50%;z-index:-2}
+.ctabg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:75% 50%;z-index:-2}
 .cta::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,10,10,.55) 0,rgba(10,10,10,.15) 45%,rgba(10,10,10,0) 65%),linear-gradient(0deg,rgba(10,10,10,.4),rgba(10,10,10,0) 40%)}
 .ctag{width:100%}
 .ctx{max-width:760px}
@@ -244,7 +244,7 @@ a.br:hover .arr{transform:rotate(-45deg);background:var(--ox);border-color:var(-
 .cta h2 .ser{font-weight:400;color:#F09098}
 .cta p.lede{margin-top:clamp(24px,2.6vw,38px);color:rgba(247,245,241,.8)}
 .cta .acts{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:36px}
-@media(max-width:860px){.ctabg{object-position:52% 40%}.cta::after{background:linear-gradient(0deg,rgba(10,10,10,.85) 0,rgba(10,10,10,.4) 55%,rgba(10,10,10,.1) 100%)}}
+@media(max-width:860px){.cta{display:block;min-height:0;padding:0 0 64px}.ctabg{position:relative;inset:auto;display:block;height:60svh;min-height:380px;object-position:52% 50%;z-index:0}.cta::after{inset:0 0 auto 0;height:60svh;min-height:380px;z-index:1;background:linear-gradient(180deg,rgba(21,21,21,0) 55%,#151515 100%)}.cta .w{position:relative;z-index:2;margin-top:-40px}}
 
 @media(max-width:700px){
   .std,.proof,.house{padding:84px 0}
@@ -256,7 +256,6 @@ a.br:hover .arr{transform:rotate(-45deg);background:var(--ox);border-color:var(-
   .band .w{padding-top:56px}
   .band h2{font-size:clamp(46px,13vw,64px)}
   .br h3{font-size:40px}
-  .cta{min-height:88svh;padding:80px 0 56px}
   .cta h2{font-size:clamp(58px,16vw,78px)}
   .cta .acts{gap:22px}
   .foot .wm{font-size:clamp(30px,8.6vw,40px)}
@@ -321,7 +320,7 @@ footer{background:var(--stone);color:var(--grey);font-size:14px}
       <p class="hint mono">Tap any circled number to see its source <button class="fn" data-fn="0" aria-label="How the numbers work">i</button></p>
     </div>
   </div>
-  <figure><img src="hero_bw.webp" alt="A woman holding a one-legged wheel pose on a wooden studio floor" fetchpriority="high"><figcaption class="mono">Strength · balance · every need</figcaption></figure>
+  <figure><img src="runner_bw.webp" alt="A runner, seen from behind, running toward the light at the end of a long corridor" fetchpriority="high"><figcaption class="mono">One proven formula at a time</figcaption></figure>
 </section>
 
 <!-- 2 · Why should I care? -->
@@ -389,7 +388,7 @@ footer{background:var(--stone);color:var(--grey);font-size:14px}
 </div></section>
 
 <!-- 7 · What do I do next? -->
-<section class="cta" id="ahead" data-dark><picture><source media="(max-aspect-ratio:1/1)" srcset="runner_bw.webp"><img class="ctabg" src="runner_wide.webp" alt="A runner, seen from behind, running toward the light at the end of a long corridor" loading="lazy"></picture><div class="w ctag">
+<section class="cta" id="ahead" data-dark><picture><source media="(max-aspect-ratio:1/1)" srcset="hero_bw.webp"><img class="ctabg" src="yoga_wide.webp" alt="A woman holding a one-legged wheel pose on a wooden studio floor" loading="lazy"></picture><div class="w ctag">
   <div class="ctx">
     <p class="idx mono rv"><b>05</b> Where we are going</p>
     <h2 class="rv"><span class="mask"><span>Earned,</span></span><span class="mask"><span class="ser">not claimed.</span></span></h2>
