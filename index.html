@@ -440,7 +440,7 @@ footer{background:var(--stone);color:var(--grey);font-size:14px}
   <div class="evgrid">
     <figure class="rv"><img src="vials_bw.webp" alt="A lab technician holding up a tray of labelled sample vials" loading="lazy"><figcaption class="mono">Independent lab · every batch</figcaption></figure>
     <div class="card rv d1">
-      <div class="tabs" role="tablist" title="Swipe the card to switch brands"><button role="tab" aria-selected="true" data-k="aiq">Arter.IQ</button><button role="tab" aria-selected="false" data-k="fer">Ferra</button></div>
+      <div class="tabs" role="tablist" title="Swipe the card to switch brands"><button role="tab" aria-selected="true" data-k="aiq">Arter.IQ</button><button role="tab" aria-selected="false" data-k="fer">Tenaxa</button></div>
       <div class="cardbody" id="cb"></div>
     </div>
   </div>
@@ -461,7 +461,7 @@ footer{background:var(--stone);color:var(--grey);font-size:14px}
   </div>
   <div class="brands">
     <a class="br rv" href="https://arteriq-site.vercel.app" target="_blank" rel="noopener"><span class="i mono">01</span><h3>Arter.IQ</h3><span class="need mono">Heart and circulation</span><span class="what">Nattokinase, 10,000 FU a day, with a home blood test on Day 0 and Day 90.</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
-    <div class="br rv d1"><span class="i mono">02</span><h3>Ferra</h3><span class="need mono">Immunity</span><span class="what">Lactoferrin, 1,000 mg a day. The protein that holds iron, not an iron supplement.</span><span class="soon mono">Soon</span></div>
+    <a class="br rv d1" href="/tenaxa"><span class="i mono">02</span><h3>Tenaxa</h3><span class="need mono">Immunity</span><span class="what">Lactoferrin, 1,000 mg in one softgel a day. The protein that holds iron, not an iron supplement.</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
   </div>
   <div class="ticker rv" aria-label="Needs in research: sleep, gut, bones and joints, brain, women's health, men's health, metabolic health, healthy ageing">
     <p class="mono">In research · a need joins the house only when its evidence is ready</p>
@@ -489,7 +489,7 @@ footer{background:var(--stone);color:var(--grey);font-size:14px}
     <div class="wm" aria-label="Goodheart"><svg class="gm" viewBox="10 10 80 80" aria-hidden="true"><path d="M76.75 25.91 A36 36 0 1 0 86 50 H76 L71.5 38.5 L65 61.5 L60.5 50 H56" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><circle class="gh-heart" cx="50" cy="50" r="4.8"/></svg><span>GOODHEART</span></div>
     <div class="cols">
       <div><h5>Science. Supplements.</h5><p style="max-width:22em">A house of clinical supplement brands, each made at the dose the research used.</p></div>
-      <div><h5>The house</h5><ul><li><a href="https://arteriq-site.vercel.app" target="_blank" rel="noopener">Arter.IQ</a></li><li><a href="#house">Ferra</a></li><li><a href="#house">In research</a></li></ul></div>
+      <div><h5>The house</h5><ul><li><a href="https://arteriq-site.vercel.app" target="_blank" rel="noopener">Arter.IQ</a></li><li><a href="/tenaxa">Tenaxa</a></li><li><a href="#house">In research</a></li></ul></div>
       <div><h5>Company</h5><ul><li><a href="#standard">The standard</a></li><li><a href="#proof">Evidence cards</a></li><li><a href="#working" data-open>Our working</a></li></ul></div>
       <div><h5>Legal</h5><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms of use</a></li><li><a href="disclaimer.html">Health disclaimer</a></li><li><a href="contact.html">Contact and grievances</a></li></ul></div>
     </div>
@@ -535,8 +535,8 @@ const CARDS={
   num:-36,unit:'%',find:'plaque size after 12 months, measured by ultrasound, in a study of 1,062 adults. LDL fell 18.1%.',fn:1,
   weak:'It is one large study and has not yet been repeated. Blood-pressure clinical trials are smaller: systolic fell 5.55 mmHg against placebo.',fn2:2,
   grade:2,gl:'Emerging',src:'Sources: Chen et al., Front Cardiovasc Med 2022; Li et al., Rev Cardiovasc Med 2023. A food supplement, not a medicine.'},
- fer:{name:'Ferra',ver:'Evidence card · v1<br>Immunity',ing:'Bovine lactoferrin. The protein that holds iron; not an iron supplement.',
-  dose:'<b>1,000 mg</b> a day. Clinical studies used 100 mg to 3 g.',
+ fer:{name:'Tenaxa',ver:'Evidence card · v1<br>Immunity',ing:'Bovine lactoferrin. The protein that holds iron; not an iron supplement.',
+  dose:'<b>1,000 mg</b> a day, in one softgel. Clinical studies used 100 mg to 3 g.',
   num:-43,unit:'%',find:'risk of respiratory infection across 6 clinical trials and 1,015 people, mostly infants and children.',fn:3,
   weak:'In healthy adults, infection rates did not clearly change.',fn2:4,
   grade:3,gl:'Moderate',src:'Sources: Ali et al., Clin Nutr ESPEN 2021; Berthon et al., Adv Nutr 2022. A food supplement, not a medicine.'}
