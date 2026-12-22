@@ -100,6 +100,28 @@ header.dk .btn.pri{background:var(--white);color:var(--ink)}
 @media(min-width:901px){header:not(.solid):not(.dk) nav a{color:#fff;opacity:.92}}
 @media(max-width:860px){header nav{display:none}header .btn{margin-left:auto;height:38px;padding:0 14px;font-size:12.5px}}
 
+
+/* phone menu */
+.mbtn{display:none;width:44px;height:44px;margin-right:-10px;border:0;background:none;color:inherit;position:relative;cursor:pointer}
+.mbtn i{position:absolute;left:11px;right:11px;height:1.5px;background:currentColor;transition:transform .45s var(--ease),top .45s var(--ease)}
+.mbtn i:first-child{top:18px}.mbtn i:last-child{top:25px}
+.mopen .mbtn i:first-child{top:21.5px;transform:rotate(45deg)}
+.mopen .mbtn i:last-child{top:21.5px;transform:rotate(-45deg)}
+.mnav{position:fixed;inset:0;z-index:55;background:var(--white);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;padding:110px var(--pad) 36px;clip-path:inset(0 0 100% 0);transition:clip-path .65s var(--ease);visibility:hidden}
+.mopen .mnav{clip-path:inset(0 0 0 0);visibility:visible}
+.mnav ol{list-style:none;border-top:1px solid var(--line)}
+.mnav li{border-bottom:1px solid var(--line);opacity:0;transform:translateY(14px);transition:opacity .5s var(--ease),transform .6s var(--ease)}
+.mopen .mnav li{opacity:1;transform:none}
+.mopen .mnav li:nth-child(1){transition-delay:.12s}.mopen .mnav li:nth-child(2){transition-delay:.17s}.mopen .mnav li:nth-child(3){transition-delay:.22s}.mopen .mnav li:nth-child(4){transition-delay:.27s}
+.mnav li a{display:flex;align-items:baseline;gap:16px;padding:20px 0;text-decoration:none;font:600 clamp(36px,10vw,48px)/1 var(--sans);letter-spacing:-.045em}
+.mnav li a .mono{color:var(--ox);font-size:11px;letter-spacing:.14em;transform:translateY(-6px)}
+.mfoot{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.mfoot .mono{color:var(--grey)}
+.mopen header{color:var(--ink)!important;background:transparent!important;box-shadow:none!important;transform:none!important}
+.mopen header .btn.pri{visibility:hidden}
+.mopen{overflow:hidden}
+@media(max-width:860px){.mbtn{display:block;margin-left:auto}header .btn{display:none}}
+
 /* 1 · HERO: what is this? */
 .hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}
 .hero .copy{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(120px,13vw,170px) clamp(24px,4vw,64px) clamp(28px,3vw,44px) max(var(--pad),calc((100vw - var(--max))/2 + var(--pad)))}
@@ -302,7 +324,17 @@ footer{background:var(--stone);color:var(--grey);font-size:14px}
   <a class="lg" href="#top" aria-label="Goodheart home"><svg class="gm" viewBox="10 10 80 80" aria-hidden="true"><path d="M76.75 25.91 A36 36 0 1 0 86 50 H76 L71.5 38.5 L65 61.5 L60.5 50 H56" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><circle class="gh-heart" cx="50" cy="50" r="4.8"/></svg><span class="gw">GOODHEART</span></a>
   <nav aria-label="Main"><a href="#standard">The standard</a><a href="#proof">The proof</a><a href="#house">The house</a><a href="#working" data-open>Our working</a></nav>
   <a class="btn pri" href="https://arteriq-site.vercel.app" target="_blank" rel="noopener">Explore Arter.IQ</a>
+  <button class="mbtn" id="mbtn" aria-label="Open menu" aria-expanded="false" aria-controls="mnav"><i></i><i></i></button>
 </div></header>
+<nav class="mnav" id="mnav" aria-label="Menu" aria-hidden="true">
+  <ol>
+    <li><a href="#standard"><span class="mono">01</span>The standard</a></li>
+    <li><a href="#proof"><span class="mono">02</span>The proof</a></li>
+    <li><a href="#house"><span class="mono">03</span>The house</a></li>
+    <li><a href="#working" data-open><span class="mono">04</span>Our working</a></li>
+  </ol>
+  <div class="mfoot"><a class="btn pri" href="https://arteriq-site.vercel.app" target="_blank" rel="noopener">Explore Arter.IQ</a><p class="mono">Science. Supplements.</p></div>
+</nav>
 
 <main id="top">
 
@@ -484,6 +516,15 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return
   if(t.classList.contains('card')&&!cardShown){cardShown=true;render('aiq',true)}io.unobserve(t)}),{threshold:.18,rootMargin:'0px 0px -6% 0px'});
 $$('.rv').forEach(el=>io.observe(el));
 requestAnimationFrame(()=>setTimeout(()=>document.body.classList.add('ready'),60));
+
+
+/* phone menu */
+const mbtn=$('#mbtn'),mnav=$('#mnav');
+function setMenu(o){document.body.classList.toggle('mopen',o);mbtn.setAttribute('aria-expanded',o);mbtn.setAttribute('aria-label',o?'Close menu':'Open menu');mnav.setAttribute('aria-hidden',!o)}
+mbtn.addEventListener('click',()=>setMenu(!document.body.classList.contains('mopen')));
+$$('#mnav a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mopen'))setMenu(false)});
+addEventListener('resize',()=>{if(innerWidth>860)setMenu(false)});
 
 /* header: solid after scroll, dark over dark sections, hides on the way down */
 const hd=$('#hd'),darks=$$('[data-dark]');let lastY=0;
