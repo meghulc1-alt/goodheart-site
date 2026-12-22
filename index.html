@@ -435,7 +435,7 @@ footer{background:var(--stone);color:var(--grey);font-size:14px}
   <p class="idx mono rv"><b>03</b> The proof</p>
   <div class="head">
     <h2 class="d rv"><span class="mask"><span>Every pack shows</span></span><span class="mask"><span class="ser">its working.</span></span></h2>
-    <p class="lede rv d1">Scan any Goodheart pack and you get this: the ingredient, the dose, the clinical trials behind it, an honest grade, and the gaps. Switch brands. Neither card is graded the same.</p>
+    <p class="lede rv d1">Scan any Goodheart pack and you get this: the ingredient, the dose, the clinical trials behind it, and the gaps. Switch brands to compare.</p>
   </div>
   <div class="evgrid">
     <figure class="rv"><img src="vials_bw.webp" alt="A lab technician holding up a tray of labelled sample vials" loading="lazy"><figcaption class="mono">Independent lab · every batch</figcaption></figure>
@@ -534,12 +534,12 @@ const CARDS={
   dose:'<b>10,000 FU</b> a day. About the daily dose in the 12-month study below; lower doses in that study showed no benefit.',
   num:-36,unit:'%',find:'plaque size after 12 months, measured by ultrasound, in a study of 1,062 adults. LDL fell 18.1%.',fn:1,
   weak:'It is one large study and has not yet been repeated. Blood-pressure clinical trials are smaller: systolic fell 5.55 mmHg against placebo.',fn2:2,
-  grade:2,gl:'Emerging',src:'Sources: Chen et al., Front Cardiovasc Med 2022; Li et al., Rev Cardiovasc Med 2023. A food supplement, not a medicine.'},
+  src:'Sources: Chen et al., Front Cardiovasc Med 2022; Li et al., Rev Cardiovasc Med 2023. A food supplement, not a medicine.'},
  fer:{name:'Tenaxa',ver:'Evidence card · v1<br>Immunity',ing:'Bovine lactoferrin. The protein that holds iron; not an iron supplement.',
   dose:'<b>1,000 mg</b> a day, in one softgel. Clinical studies used 100 mg to 3 g.',
   num:-43,unit:'%',find:'risk of respiratory infection across 6 clinical trials and 1,015 people, mostly infants and children.',fn:3,
   weak:'In healthy adults, infection rates did not clearly change.',fn2:4,
-  grade:3,gl:'Moderate',src:'Sources: Ali et al., Clin Nutr ESPEN 2021; Berthon et al., Adv Nutr 2022. A food supplement, not a medicine.'}
+  src:'Sources: Ali et al., Clin Nutr ESPEN 2021; Berthon et al., Adv Nutr 2022. A food supplement, not a medicine.'}
 };
 const LBL=['Early','Emerging','Moderate','Strong','Very strong'];
 const cb=$('#cb');let cardShown=false;
@@ -549,7 +549,6 @@ function render(k,animate){const c=CARDS[k];
   <div class="f"><span class="mono">Daily dose</span><span class="v">${c.dose}</span></div>
   <div class="f"><span class="mono">Strongest finding</span><span class="v"><span class="big"><span id="cn">${animate?'0':'−'+Math.abs(c.num)}</span>${c.unit}</span>${c.find}<button class="fn" data-fn="${c.fn}" aria-label="Source ${c.fn}">${c.fn}</button></span></div>
   <div class="f"><span class="mono">Where it is weaker</span><span class="v">${c.weak}<button class="fn" data-fn="${c.fn2}" aria-label="Source ${c.fn2}">${c.fn2}</button></span></div>
-  <div class="f"><span class="mono">Evidence grade</span><span class="v"><span class="grade"><span class="bars">${LBL.map((_,i)=>`<i class="${!animate&&i<c.grade?'on':''}"></i>`).join('')}</span><b>${c.gl}</b></span><span class="scale"><span>Early</span><span>Very strong</span></span></span></div>
   <p class="src">${c.src}</p>`;
   if(animate&&!RM){const el=$('#cn'),to=Math.abs(c.num),t0=performance.now();
     (function f(n){const t=Math.min((n-t0)/1400,1),e=1-Math.pow(1-t,3);el.textContent='−'+Math.round(to*e);if(t<1)requestAnimationFrame(f)})(t0);
