@@ -17,7 +17,7 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
       </Link>
       <div className="mt-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"><h3 className="d3"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><p><Price p={p} /></p></div>
       <p className="mt-2 max-w-[28rem]">{p.summary}</p>
-      <p className="mt-2">{p.strength.value}, {p.format.value?.toLowerCase()}</p>
+      <p className="mt-2">{p.strength.value}</p>
       <p className="note mt-4 max-w-[30rem]">{p.readFirst}</p>
       <div className="mt-7"><AddToCart slug={p.slug} name={p.fullName} options={hasOptions(p)} /></div>
     </article>
