@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { KnownList, StudyList } from "@/components/evidence";
 import { Figure } from "@/components/figures";
 import { Stage } from "@/components/arch";
+import { Editorial } from "@/components/editorial";
 import { LabelReader } from "@/components/gallery";
 import { LoopNatto } from "@/components/loop-intro";
 import { OpenBox } from "@/components/scenes";
@@ -104,6 +105,10 @@ export default async function ProductPage({ params }: P) {
 
       {/* The label, whole and up close */}
       <LabelReader p={p} />
+
+      {p.slug === "natto"
+        ? <Editorial src="natto-dark" pale look="aspect-[5/4] object-[33%_50%] md:aspect-[16/9]" alt="The Longwave Natto carton in the dark with a Real Cocoa and a Natural Orange sachet lying in front of it" note="Computer-made picture." />
+        : p.slug === "lactoferrin" && <Editorial src="lactoferrin-light" look="aspect-[4/5] object-[71%_50%] md:aspect-[16/9] md:object-[50%_70%]" alt="The Longwave Lactoferrin carton on pale stone in soft sun, with nine amber softgels beside it" note="Computer-made picture. The final softgel may look different." />}
 
       {/* Use and safety stay open. Nobody should have to look for a warning. */}
       <section id="safety" className="bg-black text-ivory">

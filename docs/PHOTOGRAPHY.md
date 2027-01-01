@@ -1,6 +1,11 @@
 # Pictures
 
-There are no photographs on the site. Every picture is a Longwave product, made by computer from the real pack artwork, and labelled as a design concept.
+There are no photographs on the site. Product pictures are made by computer from the real pack artwork, and labelled as design concepts.
+
+## Editorial pictures
+Six supplied pictures, in `public/editorial`, each used once: light Natto (home), dark Natto and light Lactoferrin (their own pages), molecule and notebook (science), ocean (about). They are computer-made too.
+- The supplied product pictures had unreadable small print, including the blood thinner warning. `scripts/packs/relabel.py` lays the real pack artwork over each face. If the artwork changes, run it again with the folder that holds the supplied pictures.
+- Only the notebook is used from the desk picture. The rest shows invented pages under the names of two real journals.
 
 | Picture | Where it comes from |
 |---|---|

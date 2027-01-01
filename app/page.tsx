@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Arch, ArchLabels } from "@/components/arch";
+import { Editorial } from "@/components/editorial";
 import { Questions } from "@/components/questions";
 import { LoopHome } from "@/components/loop-intro";
 import { Opening } from "@/components/opening";
@@ -34,6 +35,8 @@ export default function Home() {
       <NattoStory p={natto} />
       </Opening>
       <Flavours p={natto} />
+
+      <Editorial src="natto-light" look="aspect-[4/5] object-[87%_50%] md:aspect-[16/9] md:object-[60%_60%]" className="part" alt="The Longwave Natto carton on a pale stone ledge in low sun, with leaf shadows on the wall behind" note="Computer-made picture." />
 
       {/* 3. The programme, in one screen. */}
       <LoopHome />

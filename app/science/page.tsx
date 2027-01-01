@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
+import { Editorial } from "@/components/editorial";
 import { Grade } from "@/components/evidence";
 import { PageHead } from "@/components/ui";
 import { posts } from "@/lib/journal.ts";
@@ -24,10 +26,15 @@ export default function Science() {
         </div>
       </section>
 
+      <Editorial src="molecule" pale look="aspect-square object-[27%_50%] md:aspect-[2/1] md:object-[50%_40%]" alt="A clear, folded shape like a protein, lit from inside, beside long pale threads on a dark ground" note="An imagined enzyme beside protein threads, made by computer. It isn’t a real image of nattokinase, or of anything happening in the body." />
+
       <section id="grading" className="bg-stone">
         <div className="wrap band">
-          <h2 className="d2 max-w-[14ch]">How we grade evidence</h2>
-          <p className="lead mt-8 max-w-[34rem]">Not every study can answer the same question. We sort them into four kinds, from the ones that settle most to the ones that settle least.</p>
+          <div className="grid items-end gap-x-16 gap-y-10 lg:grid-cols-[1.35fr_1fr]">
+            <div><h2 className="d2 max-w-[14ch]">How we grade evidence</h2>
+            <p className="lead mt-8 max-w-[34rem]">Not every study can answer the same question. We sort them into four kinds, from the ones that settle most to the ones that settle least.</p></div>
+            <div className="relative aspect-[388/170] w-full max-w-[33rem] lg:justify-self-end"><Image src="/editorial/notebook.webp" alt="An open notebook and a pen in low sun. Four words are written down: questions, methods, evidence, next steps" fill quality={90} sizes="(min-width: 64rem) 33rem, 92vw" className="object-cover" /></div>
+          </div>
           <ol className="rows mt-16">
             {([4, 3, 2, 1] as Study["weight"][]).map((w) => (
               <li key={w} className="grid items-center gap-x-10 gap-y-3 py-8 md:grid-cols-[9rem_1fr_1.6fr]"><Grade weight={w} /><h3 className="d3">{WEIGHTS[w].name}</h3><p className="text-ink/75">{WEIGHTS[w].meaning}</p></li>

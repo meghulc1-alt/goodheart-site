@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Days } from "@/components/days";
+import { Editorial } from "@/components/editorial";
 import { People } from "@/components/people";
 import { LongLine } from "@/components/ui";
 import { site } from "@/lib/site.ts";
@@ -50,6 +51,9 @@ export default function About() {
         </div>
         <div className="mt-12 flex flex-wrap gap-3"><Link href="/approach" className="btn btn-ink">Our approach</Link><Link href="/contact" className="btn btn-line">Contact us</Link></div>
       </section>
+
+      {/* Runs straight into "Go the distance." */}
+      <Editorial src="ocean" look="aspect-[4/5] object-[82%_50%] md:aspect-[16/9] md:object-[50%_70%]" alt="A long, low swell crossing open sea towards the sun on the horizon" />
     </>
   );
 }
