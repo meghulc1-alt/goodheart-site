@@ -9,8 +9,6 @@ import { photos } from "@/lib/photos.ts";
 import { packImage, products } from "@/lib/products/index.ts";
 import { site } from "@/lib/site.ts";
 
-const pictures: Record<string, keyof typeof photos> = { "what-is-an-fu": "table", "holding-iron-is-not-giving-iron": "pour", "five-questions-for-any-study": "pipette" };
-
 export default function Home() {
   return (
     <>
@@ -59,18 +57,17 @@ export default function Home() {
       </section>
 
       {/* 4. Breakfast */}
-      <section className="room" aria-labelledby="breakfast">
-        <div className="wrap">
-          <div className="reveal relative aspect-[4/5] overflow-hidden sm:aspect-[3/2] lg:aspect-[16/9]"><Image src={photos.straw.src} alt={photos.straw.alt} fill quality={85} sizes="92vw" className="object-cover object-[52%_40%]" /></div>
-          <div className="mt-12 grid gap-8 md:mt-16 md:grid-cols-2">
-            <h2 id="breakfast" className="h2 max-w-[10ch]">It started as breakfast</h2>
-            <div className="max-w-[30rem] md:pt-2"><p className="lead">Soybeans, a helpful bacterium and about a day of warmth. People in Japan have eaten natto for generations. We became interested in the threads.</p><p className="mt-7"><Link href="/products/natto" className="link font-medium">Meet Longwave Natto</Link></p></div>
-          </div>
+      <section aria-labelledby="breakfast" className="relative mt-[clamp(6rem,14vw,13.5rem)] bg-red">
+        <div className="reveal relative aspect-[5/4] lg:aspect-auto lg:h-[min(54vw,52rem)]"><Image src={packImage(products[0], "still")} alt={`${products[0].fullName} carton. Pack design concept.`} fill quality={85} sizes="100vw" className="object-cover object-[78%_50%]" /></div>
+        <div className="wrap pt-12 pb-20 lg:absolute lg:inset-0 lg:flex lg:flex-col lg:justify-center lg:py-0">
+          <h2 id="breakfast" className="h2 max-w-[10ch]">It started as breakfast</h2>
+          <p className="lead mt-7 max-w-[25rem]">Soybeans, a helpful bacterium and about a day of warmth. People in Japan have eaten natto for generations. We became interested in the threads.</p>
+          <p className="mt-8"><Link href="/products/natto" className="link font-medium">Meet Longwave Natto</Link></p>
         </div>
       </section>
 
       {/* 5. The science */}
-      <section aria-labelledby="science" className="wrap border-t border-night/15 py-[clamp(6rem,12vw,11rem)]">
+      <section aria-labelledby="science" className="wrap py-[clamp(6rem,12vw,11rem)]">
         <h2 id="science" className="h2 max-w-[16ch]">What the science says, and where it stops</h2>
         <div className="mt-14 md:mt-20"><Known /></div>
       </section>
@@ -91,33 +88,20 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 7. A quiet portrait */}
-      <section aria-labelledby="older" className="room">
-        <div className="wrap grid items-center gap-14 md:grid-cols-[0.8fr_1fr] md:gap-[clamp(3rem,8vw,8rem)]">
-          <figure><div className="reveal relative aspect-[4/5] overflow-hidden"><Image src={photos.portrait.src} alt={photos.portrait.alt} fill quality={85} sizes="(min-width: 48rem) 40vw, 92vw" className="object-cover object-[50%_62%]" /></div><figcaption className="small mt-3 text-night/70">Stock photograph. Not a Longwave customer.</figcaption></figure>
-          <h2 id="older" className="h2 max-w-[11ch]">Getting older is the whole idea.</h2>
-        </div>
-      </section>
-
-      {/* 8. Journal */}
-      <section aria-labelledby="journal" className="wrap border-t border-night/15 py-[clamp(6rem,12vw,11rem)]">
+      {/* 7. Journal */}
+      <section aria-labelledby="journal" className="wrap py-[clamp(6rem,12vw,11rem)]">
         <div className="flex items-end justify-between gap-6"><h2 id="journal" className="h2">Journal</h2><Link href="/journal" className="link font-medium">All articles</Link></div>
-        <div className="mt-14 grid gap-x-8 gap-y-16 md:mt-20 md:grid-cols-3">
-          {posts.map((p) => {
-            const pic = photos[pictures[p.slug] ?? "table"];
-            return (
-              <Link key={p.slug} href={`/journal/${p.slug}`} className="group">
-                <span className="reveal relative block aspect-[4/5] overflow-hidden bg-sand"><Image src={pic.src} alt={pic.alt} fill quality={85} sizes="(min-width: 48rem) 30vw, 92vw" className="object-cover" /></span>
-                <span className="mt-6 block text-2xl leading-tight font-medium tracking-tight underline-offset-4 group-hover:underline group-hover:decoration-1">{p.title}</span>
-                <span className="mt-2 block text-night/75">{p.summary}</span>
-              </Link>
-            );
-          })}
+        <div className="mt-12 border-b border-night/20 md:mt-16">
+          {posts.map((p) => (
+            <Link key={p.slug} href={`/journal/${p.slug}`} className="group grid items-baseline gap-x-12 gap-y-2 border-t border-night/20 py-8 md:grid-cols-[1.3fr_1fr] md:py-10">
+              <span className="text-2xl leading-tight font-medium tracking-tight underline-offset-4 group-hover:underline group-hover:decoration-1 md:text-3xl">{p.title}</span><span className="text-night/75">{p.summary}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* 9. Close */}
-      <section className="bg-light"><div className="wrap py-[clamp(7rem,14vw,13rem)] text-center"><h2 className="h2">One day at a time. For years.</h2><Link href="/shop" className="btn btn-night mt-10">Shop Longwave</Link></div></section>
+      {/* 8. Close */}
+      <section className="bg-light"><div className="wrap py-[clamp(7rem,14vw,13rem)] text-center"><h2 className="h2">Getting older is the whole idea.</h2><Link href="/shop" className="btn btn-night mt-10">Shop Longwave</Link></div></section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url, legalName: site.company.legalName }) }} />
     </>
   );
