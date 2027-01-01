@@ -18,7 +18,7 @@ OUT = os.path.abspath("public/packs")
 os.makedirs(OUT, exist_ok=True)
 W, H, D = 1.0, 1.86, 0.46
 PRODUCTS = json.load(open(f"{ROOT}/products.json"))
-SHOTS = sys.argv[1:] or ["hero", "front", "back", "still", "duo"]
+SHOTS = sys.argv[1:] or ["hero", "front", "side", "back"]
 
 
 def reset():
@@ -177,20 +177,7 @@ for p in PRODUCTS:
         s = reset(); studio(); floor(); carton(p, turn=180)
         camera((0, -9, 1.05), (0.06, 0, 0.9), 132)
         shoot(s, f"{c}-back", (1200, 1560), quality=92)
-    if "still" in SHOTS:
-        s = reset()
-        world(0.4, "#E9ECF6")
-        area((-5.4, -2.2, 1.9), (0, 0, 0.7), 0.6, 330, "#FFF6EC")
-        area((3, -6, 4), (0, 0, 1), 4, 70, "#E8ECFA")
-        floor(False, p["ground"], wall=2.4)
-        carton(p, (0.62, 0), turn=36)
-        camera((-0.5, -6.2, 1.0), (-0.42, 0, 0.9), 52)
-        shoot(s, f"{c}-still", (1800, 1010), quality=84)
-
-if "duo" in SHOTS:
-    s = reset(); studio(); floor()
-    a, b = PRODUCTS[:2]
-    carton(a, (-0.66, 0.0), turn=24)
-    carton(b, (0.74, 0.42), turn=24)
-    camera((0.3, -8.6, 1.35), (0.12, 0, 0.88), 78)
-    shoot(s, "duo", (1600, 1300))
+    if "side" in SHOTS:
+        s = reset(); studio(); floor(); carton(p, turn=90)
+        camera((0, -9, 1.05), (0.06, 0, 0.9), 132)
+        shoot(s, f"{c}-side", (1000, 1300))

@@ -19,7 +19,10 @@ Each item shows as "Still to be confirmed", "Not published yet" or XXXXX on the 
 - Policies marked Draft, by a lawyer.
 - Strengths, ingredient category and pack wording, by a food-law adviser. See `docs/MARKETS.md`.
 
-## Added with the third design
-- What the sachet and softgel really look like. The pictures are plain stand-ins.
-- A real portrait for the About page. The frame is empty until there is one.
-- Two new Journal articles, "A breakfast tied in straw" and "Start with the back", need the same expert check as the others. The second describes Indian label rules.
+## Sachet and softgel
+- Sachet design: artwork, size (30 by 130 mm is an assumption) and film. Then batch, use by, net quantity and FSSAI number for the back.
+- Softgel: real colour, size and shape, and how it is packed inside the carton. The pictures assume amber, 25 by 10 mm, and show no bottle or blister.
+- Whether each carton holds one flavour. The outer carton doesn't name a flavour yet.
+
+## Journal
+- "A breakfast tied in straw" and "Start with the back" need the same expert check as the other articles. The second describes Indian label rules.

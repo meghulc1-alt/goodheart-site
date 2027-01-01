@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Cover, PostCard, coverCredit } from "@/components/covers";
+import { Cover, PostCard } from "@/components/covers";
 import { Crumbs } from "@/components/ui";
 import { getPost, posts } from "@/lib/journal.ts";
 import { getProduct } from "@/lib/products/index.ts";
@@ -21,7 +21,6 @@ export default async function Post({ params }: P) {
   const product = p.product ? getProduct(p.product) : undefined;
   const at = posts.indexOf(p);
   const more = [1, 2, 3].map((n) => posts[(at + n) % posts.length]);
-  const credit = coverCredit(p.slug);
   const refs = [
     ...studiesFor(p.sources ?? []).map((s) => ({ by: s.authors, title: s.title, where: `${s.journal}, ${s.year}`, url: s.url, kind: `${WEIGHTS[s.weight].name}. ${s.kind}, ${s.people}.` })),
     ...(p.links ?? []).map((l) => ({ ...l, kind: "" })),
@@ -35,7 +34,7 @@ export default async function Post({ params }: P) {
             <div className="lg:pb-3"><p className="lead max-w-[28rem]">{p.summary}</p><p className="small mt-5"><span className="font-medium">{p.category}</span><span className="ml-5">{p.minutes} min read</span></p></div>
           </div>
         </div>
-        <figure><Cover slug={p.slug} priority sizes="100vw" className="aspect-[5/4] md:aspect-[21/9]" />{credit && <figcaption className="wrap note pt-3">Photograph: <a href={credit.url} target="_blank" rel="noreferrer" className="link">{credit.by}, Unsplash</a></figcaption>}</figure>
+        <Cover slug={p.slug} className="aspect-[5/4] md:aspect-[21/9]" />
       </header>
       <div className="wrap grid gap-x-16 pt-14 pb-20 md:pt-20 md:pb-28 lg:grid-cols-[1fr_2.6fr]">
         <div className="article max-w-[42rem] lg:col-start-2">
@@ -49,7 +48,7 @@ export default async function Post({ params }: P) {
       {product && <div className="wrap"><Link href={`/products/${product.slug}`} className="group grid items-baseline gap-x-16 gap-y-2 border-b border-ink/20 py-10 lg:grid-cols-[1fr_2.6fr]"><span>The product this is about</span><span className="d3 decoration-1 underline-offset-4 group-hover:underline">{product.fullName}, {product.strength.value}</span></Link></div>}
       <section aria-labelledby="more" className="wrap py-[clamp(4rem,7vw,7rem)]">
         <h2 id="more" className="d2">Keep reading</h2>
-        <div className="mt-9 grid gap-x-[clamp(1rem,1.6vw,1.75rem)] gap-y-12 md:grid-cols-3">{more.map((m) => <PostCard key={m.slug} p={m} sizes="(min-width: 48rem) 31vw, 92vw" />)}</div>
+        <div className="mt-9 grid gap-x-[clamp(1rem,1.6vw,1.75rem)] gap-y-12 md:grid-cols-3">{more.map((m) => <PostCard key={m.slug} p={m} />)}</div>
         <p className="small mt-14 max-w-[44rem]">General information, not medical advice. Speak to your doctor about your own health.</p>
       </section>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: p.title, description: p.summary, articleSection: p.category, publisher: { "@type": "Organization", name: site.name }, mainEntityOfPage: `${site.url}/journal/${p.slug}` }) }} />

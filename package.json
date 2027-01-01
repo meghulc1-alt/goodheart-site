@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test",
     "packs": "node scripts/packs/export-art.mjs && python3 scripts/packs/faces.py && python3 scripts/packs/render.py",
-    "scenes": "python3 scripts/packs/scenes.py"
+    "scenes": "python3 scripts/packs/scenes.py && ffmpeg -y -framerate 30 -i .packs/film/%03d.png -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p -movflags +faststart -an public/product/drop.mp4"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^6.0.1",

@@ -15,7 +15,7 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
   return (
     <article className="flex flex-col">
       <Link href={`/products/${p.slug}`} className="block" aria-label={`View ${p.fullName}`}>
-        <Stage slug={p.slug} className="aspect-[4/4.7]"><div className="absolute bottom-[13.5%] left-1/2 w-[62%] -translate-x-1/2"><Carton p={p} turn={-35} sway={3} scroll={34} hover={-24} priority={priority} /></div></Stage>
+        <Stage slug={p.slug} className="aspect-[4/4.4]"><div className="absolute bottom-[9%] left-1/2 w-[64%] -translate-x-1/2"><Carton p={p} turn={p.slug === "natto" ? -24 : -46} sway={3} scroll={18} hover={p.slug === "natto" ? -28 : 28} priority={priority} /></div></Stage>
       </Link>
       <div className="mt-6 flex items-baseline justify-between gap-6"><h3 className="d2 text-[clamp(2rem,3.1vw,3rem)]"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><span className="note shrink-0">{p.code}</span></div>
       <p className="lead mt-2 max-w-[27rem] md:min-h-[2lh]">{p.summary}</p>
@@ -24,23 +24,6 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
       <p className="d3 mt-5 mb-5"><Price p={p} /></p>
       <div className="mt-auto flex flex-wrap gap-3"><Link href={`/products/${p.slug}`} className="btn btn-ink" aria-label={`Explore product: ${p.fullName}`}>Explore product</Link><AddToCart slug={p.slug} name={p.fullName} options={hasOptions(p)} quiet /></div>
     </article>
-  );
-}
-
-const VIEWS: [string, number][] = [["Front", -24], ["Side", -72], ["Back", -180], ["Label", 72]];
-/** The carton, held in front of you. Drag it, or press a side. */
-export function Gallery({ p }: { p: Product }) {
-  const [at, setAt] = useState(0);
-  return (
-    <div className="lg:sticky lg:top-24 lg:self-start">
-      <Stage slug={p.slug} className="aspect-[1/1.12] lg:aspect-auto lg:h-[min(calc(100svh-10rem),54rem)] lg:min-h-[36rem]">
-        <div className="absolute bottom-[10.5%] left-1/2 w-[74%] -translate-x-1/2 lg:w-[min(66%,calc((min(100svh-10rem,54rem))*0.6))]"><Carton p={p} turn={VIEWS[at][1]} sway={at === 0 ? 5 : 0} drag priority label={`${p.fullName} carton, ${VIEWS[at][0].toLowerCase()} view. Pack design concept.`} /></div>
-      </Stage>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 max-md:px-[clamp(1.25rem,4.2vw,4rem)]">
-        <div role="group" aria-label="Turn the carton" className="-ml-3 flex">{VIEWS.map(([n], i) => <button key={n} type="button" aria-pressed={i === at} onClick={() => setAt(i)} className="min-h-12 px-3 font-medium text-ink/70 decoration-1 underline-offset-8 hover:text-ink aria-pressed:text-ink aria-pressed:underline">{n}</button>)}</div>
-        <p className="note">Pack design concept. Drag to turn.</p>
-      </div>
-    </div>
   );
 }
 

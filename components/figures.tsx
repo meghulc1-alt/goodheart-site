@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import { useId, useMemo, useState } from "react";
 import type { FigureId } from "@/lib/products/index.ts";
 import { Chain } from "./chain";
@@ -99,15 +98,6 @@ function MilkBars() {
   );
 }
 
-function Threads() {
-  return (
-    <figure>
-      <div className="relative aspect-[4/4.6] overflow-clip bg-black"><Image src="/ingredients/natto.webp" alt="Two clumps of fermented soybeans pulled apart, with fine threads stretched between them" fill quality={85} sizes="(min-width: 64rem) 38rem, 90vw" className="object-cover" /></div>
-      <figcaption className="note mt-3">Fermented soybeans and their threads. A computer-made picture.</figcaption>
-    </figure>
-  );
-}
-
 function Beads() {
   return (
     <figure>
@@ -118,6 +108,6 @@ function Beads() {
 }
 
 export function Figure({ id }: { id: FigureId }) {
-  const C = { "fu-field": FuField, "two-lobes": TwoLobes, "milk-bars": MilkBars, threads: Threads, chain: Beads }[id];
+  const C = { "fu-field": FuField, "two-lobes": TwoLobes, "milk-bars": MilkBars, chain: Beads }[id];
   return <C />;
 }

@@ -9,7 +9,7 @@ import { lactoferrin } from "./lactoferrin.ts";
 export const products: Product[] = [natto, lactoferrin];
 
 /** Rendered by `npm run packs`. */
-export const packImage = (p: Product, view: "hero" | "front" | "back" | "still") => `/packs/${p.code.toLowerCase()}-${view}.webp`;
+export const packImage = (p: Product, view: "hero" | "front" | "side" | "back") => `/packs/${p.code.toLowerCase()}-${view}.webp`;
 /** The lowest price on sale, in paise. */
 export const fromPrice = (p: Product) => Math.min(...p.packs.map((x) => x.pricePaise));
 /** True when a customer has to choose a size or flavour first. */

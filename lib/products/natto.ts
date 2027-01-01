@@ -111,7 +111,6 @@ export const natto: Product = {
         "Natto is a traditional Japanese food. Cooked soybeans are fermented with a bacterium called Bacillus subtilis until they grow a coat of fine, sticky threads.",
         "People eat it over rice, usually in the morning. It smells strong, and many people never get used to it.",
       ],
-      figure: "threads",
     },
     {
       id: "what-is-nattokinase",

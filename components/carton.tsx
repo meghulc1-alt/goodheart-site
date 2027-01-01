@@ -19,7 +19,7 @@ const floorAt = (turn: number) => `rotateX(${TILT}deg) translateY(calc(var(--h) 
  * A carton you can turn. It is a real box made from the flat pack artwork, so the label is never redrawn or bent.
  * `turn` is the resting angle in degrees. Negative shows the dark side panel, 180 the back.
  */
-export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hover = 0, priority = false, label, className = "", phase = 0 }: {
+export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hover = 0, intro = 0, priority = false, label, className = "", phase = 0 }: {
   p: Product;
   turn?: number;
   /** Slow movement either side of the resting angle, in degrees. */
@@ -29,6 +29,8 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
   drag?: boolean;
   /** Extra turn while the pointer is over the nearest link or card. */
   hover?: number;
+  /** How far round it starts on first load, in degrees. It turns to rest once, and stops. */
+  intro?: number;
   priority?: boolean;
   label?: string;
   className?: string;
@@ -57,7 +59,7 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
     const enter = () => { over.current = true; }, leave = () => { over.current = false; };
     host?.addEventListener("pointerenter", enter);
     host?.addEventListener("pointerleave", leave);
-    let live = true, frame = 0, last = 0, lean = 0, shown = NaN, clock = 0;
+    let live = true, frame = 0, last = 0, lean = 0, shown = NaN, clock = 0, age = 0;
     const paint = (a: number) => {
       if (Math.abs(a - shown) < 0.01 || !box.current || !floor.current) return;
       shown = a;
@@ -77,7 +79,8 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
         clock += dt;
       }
       lean += ((over.current && !calm ? hover : 0) - lean) * Math.min(1, dt * 4);
-      let a = rest.current + own.current + lean;
+      const k = intro && !calm ? Math.min(1, (age += dt) / 2.6) : 1;
+      let a = rest.current + own.current + lean + intro * (1 - k) ** 3;
       if (!calm) {
         a += sway * Math.sin(clock * 0.55 + phase);
         if (scroll) {
@@ -95,7 +98,7 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
     }, { rootMargin: "10%" });
     seen.observe(el);
     return () => { live = false; cancelAnimationFrame(frame); seen.disconnect(); host?.removeEventListener("pointerenter", enter); host?.removeEventListener("pointerleave", leave); };
-  }, [sway, scroll, hover, drag, phase]);
+  }, [sway, scroll, hover, intro, drag, phase]);
 
   const grab = drag ? {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => { e.currentTarget.setPointerCapture(e.pointerId); held.current = { x: e.clientX, from: own.current }; speed.current = 0; },
@@ -113,10 +116,10 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
   return (
     <div ref={root} role="img" aria-label={label ?? `${p.fullName} carton. Pack design concept.`} className={`carton ${drag ? "cursor-grab touch-pan-y active:cursor-grabbing" : ""} ${className}`} {...grab}>
       <div className="carton-view">
-        <div ref={floor} className="carton-floor" style={{ transform: floorAt(turn) }}><b className="far" /><b className="near" /></div>
-        <div ref={box} className="carton-box" style={{ transform: boxAt(turn) }}>
+        <div ref={floor} className="carton-floor" style={{ transform: floorAt(turn + intro) }}><b className="far" /><b className="near" /></div>
+        <div ref={box} className="carton-box" style={{ transform: boxAt(turn + intro) }}>
           {FACES.map((f) => (
-            <i key={f} className={`face-${f}`} style={{ background: f === "side" ? "#121211" : p.colour.ground, ...(f === "top" ? { "--shade": 0 } : { "--shade": shade(turn, FACING[f]).toFixed(3) }) } as React.CSSProperties}>
+            <i key={f} className={`face-${f}`} style={{ background: f === "side" ? "#121211" : p.colour.ground, ...(f === "top" ? { "--shade": 0 } : { "--shade": shade(turn + intro, FACING[f]).toFixed(3) }) } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src(f)} alt="" width={f === "side" || f === "info" ? 460 : 1000} height={f === "top" ? 460 : 1860} draggable={false} decoding="async" loading={priority && (f === "front" || f === "side") ? "eager" : "lazy"} fetchPriority={priority && f === "front" ? "high" : undefined} />
             </i>

@@ -136,41 +136,40 @@ body:has([data-head="dark"]) .site-head:not([data-scrolled]) { background: trans
 /* Words come up out of the dark as you reach them. */
 @keyframes lift { from { opacity: 0.16; } to { opacity: 1; } }
 @keyframes settle { from { opacity: 0; translate: 0 2rem; } }
-@keyframes unveil { from { clip-path: inset(18% 0 0 0); } to { clip-path: inset(0); } }
-@keyframes rest { from { scale: 1.12; } to { scale: 1; } }
 @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes wipe-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes drift { from { translate: 0 -4%; } to { translate: 0 4%; } }
 @supports (animation-timeline: view()) {
   .word { display: inline-block; white-space: pre; animation: lift linear both; animation-timeline: view(); animation-range: cover calc(10% + var(--k) * 0.9%) cover calc(24% + var(--k) * 0.9%); }
-  /* Pictures open from the bottom edge and come to rest. Used on the two product stories only. */
-  .unveil { animation: unveil linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
-  .ease-in-place { animation: rest linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
   .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
   .scroll-draw { stroke-dasharray: 1; animation: draw linear both; animation-timeline: view(); animation-range: entry 20% cover 48%; }
   .scroll-wipe { animation: wipe linear both; animation-timeline: view(); animation-range: entry 15% contain 20%; }
   .scroll-wipe-down { animation: wipe-down linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
-  .drift { scale: 1.09; animation: drift linear both; animation-timeline: view(); }
 }
 
-/* ---- The opening picture. The light moves on by a few minutes, then comes back. ---- */
-.hero-scene { position: relative; container-type: size; overflow: clip; height: min(112vw, 40rem); margin-top: 1.5rem; }
-@media (width >= 64rem) { .hero-scene { position: absolute; inset: 0; height: auto; margin: 0; } }
-.hero-set { --w: max(100cqw, 177.42cqh); position: absolute; right: 0; top: 0; width: var(--w); aspect-ratio: 2200 / 1240; }
-@media (width < 64rem) { .hero-set { --w: max(100cqw, 182cqh); right: auto; left: max(100cqw - var(--w), 50cqw - var(--w) * 0.738); } }
-@keyframes pass { 0%, 22% { opacity: 1; } 34%, 88% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes pass-mid { 0%, 22% { opacity: 1; } 46%, 55% { opacity: 1; } 67%, 88% { opacity: 0; } 100% { opacity: 1; } }
-.hero-light-0 { z-index: 3; animation: pass 27s ease-in-out 3s infinite; }
-.hero-light-1 { z-index: 2; animation: pass-mid 27s ease-in-out 3s infinite; }
-.hero-light-2 { z-index: 1; }
-.hero-spot { position: absolute; z-index: 5; }
-.hero-spot:focus-visible { outline: 2px solid var(--color-ink); }
-/* The room dims around the pack you point at. The hole is cut to the outline of the pack itself. */
-.hero-dim { position: absolute; inset: 0; z-index: 4; background: rgb(15 15 14 / 0.3); opacity: 0; transition: opacity 0.6s var(--ease-long); pointer-events: none; }
-.hero-spot:focus-visible + .hero-dim { opacity: 1; }
-@media (hover: hover) { .hero-spot:hover + .hero-dim { opacity: 1; } .hero-set:has(.hero-spot:hover) .hero-spot:not(:hover) .hero-tag { opacity: 0; } }
-.hero-tag { position: absolute; right: calc(100% + 1.1rem); bottom: 6%; width: max-content; text-align: right; color: var(--color-ink); transition: opacity 0.4s; }
-@media (width < 64rem) { .hero-tag { display: none; } }
+/* ---- Products arriving. Each of these follows the scroll, and is finished well before you read past it. ---- */
+@keyframes lay { from { opacity: 0; translate: -46% -38%; rotate: -11deg; } 45% { opacity: 1; } to { opacity: 1; translate: 0 0; rotate: 0deg; } }
+@keyframes slide { from { translate: var(--from) 0; } to { translate: 0 0; } }
+@keyframes stretch { from { translate: calc(var(--i) * -1 * (100cqw - 1.66em) / 3) 0; } to { translate: 0 0; } }
+@supports (animation-timeline: view()) {
+  .laid { view-timeline: --box block; }
+  .lay { animation: lay cubic-bezier(0.2, 0.65, 0.25, 1) both; animation-timeline: --box; animation-range: cover calc(14% + var(--i) * 4%) cover calc(29% + var(--i) * 4%); }
+  .slide-left, .slide-right { animation: slide linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+  .slide-left { --from: -14%; } .slide-right { --from: 14%; }
+  .long i { animation: stretch cubic-bezier(0.3, 0.1, 0.3, 1) both; animation-timeline: view(); animation-range: cover 12% cover 52%; }
+}
+
+/* "Health is a long game." The middle word is set as wide as the page. */
+.long-title { font-family: var(--font-serif); font-optical-sizing: auto; font-weight: 340; font-size: clamp(3.9rem, 14.4vw, 14rem); line-height: 0.92; letter-spacing: -0.045em; container-type: inline-size; }
+.long-title > span { display: block; }
+.long-title .long { display: flex; justify-content: space-between; letter-spacing: 0; }
+.long-title .long i { font-style: normal; display: block; }
+
+/* The close fades into the page at its edges, so the floor has no end. */
+.closing::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#050505, transparent 12%, transparent 88%, var(--color-black)), linear-gradient(90deg, #050505, transparent 14%, transparent 92%, #050505); pointer-events: none; }
+
+/* Five questions, each asked a little louder. */
+.five { container-type: size; }
+.five span { position: absolute; top: calc(90cqh - 0.86 * var(--s)); left: calc(7cqw + var(--i) * (8cqw + var(--i) * 2.6cqw)); font-family: var(--font-serif); font-weight: 340; line-height: 1; font-size: var(--s); --s: calc(min(100cqh, 75cqw) * (0.16 + var(--i) * 0.14)); }
 
 /* ---- The carton. A real box in CSS 3D, built from the flat pack artwork. ---- */
 .carton { --w: 70cqw; --h: 130.2cqw; --d: 32.2cqw; container-type: inline-size; aspect-ratio: 100 / 131; position: relative; width: 100%; user-select: none; }

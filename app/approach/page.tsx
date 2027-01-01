@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Arch } from "@/components/arch";
+import { Carton } from "@/components/carton";
 import { Documents, Principles } from "@/components/standard";
 import { PageHead } from "@/components/ui";
 import { products } from "@/lib/products/index.ts";
@@ -40,7 +40,7 @@ export default function Philosophy() {
 
       <section className="band">
         <div className="wrap grid items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-[clamp(4rem,9vw,9rem)]">
-          <div><div className="grid aspect-square place-items-center overflow-clip bg-black pt-[6%]"><div className="w-[88%]"><Arch dark /></div></div><p className="note mt-3">Pack design concepts</p></div>
+          <div><div className="grid aspect-square place-items-center overflow-clip bg-mist"><div className="w-[62%]"><Carton p={products[1]} turn={-28} sway={4} drag label="Longwave Lactoferrin carton. Pack design concept. Drag to turn it." /></div></div><p className="note mt-3">Pack design concept. Drag to turn it round.</p></div>
           <div><h2 className="d2 max-w-[10ch]">A pack you can argue with</h2><dl className="mt-12 space-y-9">{pack.map(([t, b]) => <div key={t}><dt className="q">{t}</dt><dd className="mt-2 max-w-[28rem] text-ink/75">{b}</dd></div>)}</dl></div>
         </div>
       </section>

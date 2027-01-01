@@ -29,19 +29,24 @@ Use black two or three times on a page, never twice in a row. Form errors use `#
 Newsreader, light and close, for headlines. Instrument Sans for everything you read or press. Both are open licence and hosted with the site.
 
 ## Motion
-- The line draws itself once, then a slow light travels along it.
-- Cartons turn slowly, and further as you scroll. On a product page you can turn them by hand.
-- In the black statement, words lift out of the dark as you reach them.
-- On the home page the window light moves slowly across the packs.
-- Pictures in the two product stories open from the bottom edge as they arrive. Other pictures don’t move.
+- Products move the way objects do. Cartons turn to rest and stop. Sachets are laid down one at a time. Softgels fall, bounce and settle under real gravity, once.
+- Everything that follows the scroll finishes early, so nobody waits for it. Nothing holds the page in place.
+- In "Health is a long game", the word "long" opens to the full width of the page, and the words after it lift out of the dark.
 - With "reduce motion" switched on, everything is still.
 
 ## Two levels of reading
 The home page gives the short version. Product tabs and the science pages hold the rest. Warnings are never inside a tab.
 
 ## Pictures
-- Packs are lit by a window, with hard morning light and blind shadows. Every scene is built from the real pack artwork.
-- People appear in about one picture in ten, as hands only, in daylight or low light. Nobody smiles at the camera.
-- Never use models as customers, staff, doctors or scientists. Never use a laboratory photograph unless it is the laboratory that tests our products.
-- The same pack picture is never used twice for the same job. Home: the stack makes you want it, the open box explains it, the kitchen table is where it lives.
-- Sources and licences are in `lib/photos.ts` and `docs/PHOTOGRAPHY.md`.
+- Products only. No people, lifestyle, ingredient or stock photographs until there are genuine ones of our own.
+- Plain paper or plain black behind every product. No props, no window shadows, no invented rooms.
+- Show the whole object. Close-ups appear beside the whole, never in place of it.
+- Each place shows the products differently. Opening: both packs standing. Natto: the open box, then each flavour laid flat. Lactoferrin: softgels falling beside the pack. Close: the black side of both packs, where the line is printed.
+
+## Sachets
+Design concept. Artwork is in `scripts/packs/art.mjs`.
+- 30 by 130 mm. The sachet is the carton's black side panel made into a stick, so the two belong together when they're apart.
+- The ground tells you the flavour before you read it: black for Real Cocoa, paper white for Natural Orange. Only the seals carry the flavour's colour.
+- Reading order: Longwave, Natto, Nattokinase, 10,000 FU, flavour.
+- Smallest type is 2.4 mm, about 7 pt. The blood thinner warning is on the back.
+- Batch, use by, net quantity and FSSAI number are marked XXXXX.

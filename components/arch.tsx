@@ -4,20 +4,20 @@ import { getProduct, products } from "@/lib/products/index.ts";
 import { Carton } from "./carton";
 import { Price } from "./ui";
 
-/** The brand line, drawn across the whole screen: a flat horizon, one dip, then one long arch with both packs under it. */
-export function Arch({ priority = false, dark = false }: { priority?: boolean; dark?: boolean }) {
-  const ink = dark ? "var(--color-ivory)" : "var(--color-ink)";
-  const line = dark ? "M0 500A500 500 0 0 1 1000 500H4200" : "M-3600 500H-617.3A308.65 308.65 0 0 0 0 500A500 500 0 0 1 1000 500H4200";
+/**
+ * The opening picture. Both packs stand on one line, which dips once and runs on as a long arch behind them.
+ * They turn to rest when the page opens, Natto in front, Lactoferrin a step back and further round.
+ */
+export function Arch() {
+  const line = "M-3600 500H-617.3A308.65 308.65 0 0 0 0 500A500 500 0 0 1 1000 500H4200";
   const [natto, lacto] = products;
   return (
-    <div className="relative aspect-[2/1]">
-      <svg viewBox="0 0 1000 500" className="absolute inset-0 size-full overflow-visible" fill="none" aria-hidden="true">
-        <path d="M0 500A500 500 0 0 1 1000 500Z" fill={dark ? "var(--color-coal)" : "var(--color-mist)"} />
-        <path d={line} pathLength={1} className="line-draw" vectorEffect="non-scaling-stroke" stroke={ink} strokeOpacity="0.42" strokeWidth="1.25" />
-        <path d={line} pathLength={1} className="line-light" vectorEffect="non-scaling-stroke" stroke={ink} strokeWidth="2" />
+    <div className="relative aspect-[2/1.06]">
+      <svg viewBox="0 0 1000 500" className="absolute inset-x-0 bottom-0 w-full overflow-visible" fill="none" aria-hidden="true">
+        <path d={line} pathLength={1} className="line-draw" vectorEffect="non-scaling-stroke" stroke="var(--color-ink)" strokeOpacity="0.45" strokeWidth="1.25" />
       </svg>
-      <div className="absolute bottom-[0.5%] left-[13%] w-[38%]"><Carton p={natto} turn={-34} sway={8} scroll={26} priority={priority} /></div>
-      <div className="absolute bottom-[0.5%] left-[50%] w-[38%]"><Carton p={lacto} turn={-34} sway={8} scroll={26} phase={-0.9} priority={priority} /></div>
+      <div className="absolute bottom-[3.5%] left-[49%] w-[37%]"><Link href={`/products/${lacto.slug}`} aria-label={`${lacto.fullName}, ${lacto.strength.value}`} className="block"><Carton p={lacto} turn={-44} sway={3} scroll={16} hover={20} intro={-46} phase={-0.9} priority /></Link></div>
+      <div className="absolute -bottom-[1%] left-[12%] w-[42%]"><Link href={`/products/${natto.slug}`} aria-label={`${natto.fullName}, ${natto.strength.value}`} className="block"><Carton p={natto} turn={-25} sway={3} scroll={16} hover={-20} intro={-62} priority /></Link></div>
     </div>
   );
 }
@@ -39,16 +39,7 @@ export function ArchLabels() {
   );
 }
 
-/** One product on its own ground, in front of its own arch. */
+/** Plain ground for one product. Nothing on it but the product. */
 export function Stage({ slug, children, className = "" }: { slug: string; children?: ReactNode; className?: string }) {
-  const p = getProduct(slug)!;
-  return (
-    <div className={`relative overflow-hidden ${className}`} style={{ background: p.colour.stage }}>
-      <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax meet" className="absolute inset-x-0 bottom-0 w-full overflow-visible" fill="none" aria-hidden="true">
-        <path d="M130 400A370 370 0 0 1 870 400Z" fill="#fff" fillOpacity="0.42" />
-        <path d="M-200 400H130A370 370 0 0 1 870 400H1200" pathLength={1} className="scroll-draw" stroke="var(--color-ink)" strokeOpacity="0.35" vectorEffect="non-scaling-stroke" />
-      </svg>
-      {children}
-    </div>
-  );
+  return <div className={`relative overflow-hidden ${className}`} style={{ background: getProduct(slug)!.colour.stage }}>{children}</div>;
 }

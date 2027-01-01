@@ -5,7 +5,7 @@
  */
 export type Fact<T = string> = { value: T | null; pending: string };
 
-export type FigureId = "fu-field" | "two-lobes" | "milk-bars" | "threads" | "chain";
+export type FigureId = "fu-field" | "two-lobes" | "milk-bars" | "chain";
 
 export type Chapter = {
   id: string;

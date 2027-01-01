@@ -114,6 +114,40 @@ const faces = {
   },
 };
 
+// ---- Stick sachet. 30 x 130 mm, same unit of 0.1 mm. Design concept.
+// The sachet is the carton's black side panel, made into a stick. Ground tells you the flavour before you read it:
+// black for Real Cocoa, paper white for Natural Orange. The seals carry the flavour colour.
+// Smallest type is 24 units, 2.4 mm, about 7 pt when printed.
+export const STICK = [300, 1300];
+const STICKS = {
+  cocoa: { ground: NIGHT, ink: SALT, seal: "#5B3526", line: "#8E2F20" },
+  orange: { ground: SALT, ink: NIGHT, seal: "#F0912F", line: "#F3B3A6" },
+};
+export function stick(p, flavour, side = "front") {
+  const [w, h] = STICK, c = STICKS[flavour.id];
+  const t = (x, y, size, s, o = {}) => text(x, y, size, s, { fill: c.ink, ...o });
+  const seal = `<rect width="${w}" height="74" fill="${c.seal}"/><rect y="${h - 74}" width="${w}" height="74" fill="${c.seal}"/>`;
+  const body = side === "front" ? [
+    field(w, h, { waves: 1.15, lines: 23, amp: 46, stroke: c.line, width: 3.4, top: 232, bottom: 970 }),
+    wordmark(40, 116, 220, c.ink),
+    `<text transform="translate(${150 + 0.36 * 268} 934) rotate(-90)" font-family="Instrument Sans" font-weight="500" font-size="268" letter-spacing="-0.06em" fill="${c.ink}">${p.name}</text>`,
+    t(40, 1044, 37, p.ingredient, { weight: 600 }),
+    t(40, 1086, 37, amount(p)),
+    `<path d="M40 1112H260" stroke="${c.ink}" stroke-width="2"/>`,
+    t(40, 1154, 32, flavour.name, { weight: 600 }),
+    t(40, 1192, 24, "Health supplement"),
+  ] : [
+    symbol(40, 112, 104, c.ink),
+    t(40, 226, 30, p.name, { weight: 600 }),
+    t(40, 262, 30, flavour.name),
+    ...["Tear here. Stir into", "250 ml of water,", flavour.id === "cocoa" ? "lukewarm, never hot." : "cool, never hot."].map((l, i) => t(40, 340 + i * 34, 25, l)),
+    ...["On blood thinners?", "Ask your doctor", "first."].map((l, i) => t(40, 476 + i * 34, 27, l, { weight: 600 })),
+    ...["Contains soy, oats.", "Not for medicinal", "use."].map((l, i) => t(40, 610 + i * 34, 25, l)),
+    ...["Batch XXXXX", "Use by XXXXX", "Net qty XXXXX", "FSSAI XXXXX"].map((l, i) => t(40, 1010 + i * 38, 24, l, { mono: true })),
+  ];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${c.ground}"/>${body.join("")}${seal}</svg>`;
+}
+
 export function art(p, face) {
   const [w, h] = SIZE[face];
   const ground = face === "side" ? NIGHT : p.colour.ground;
