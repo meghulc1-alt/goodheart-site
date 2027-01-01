@@ -26,21 +26,22 @@ npm run build
 
 ## Placeholders
 
-A fact that isn't confirmed has `value: null`, and the site shows it in `[brackets]`. Replace `null` with the real value and it updates on every page:
+A fact that isn't confirmed has `value: null`, and the site shows it as `XXXXX`. Replace `null` with the real value and it updates on every page:
 
 ```ts
-strength: { value: "2,000 FU per serving", pending: "Strength in FU" },   // example only
-pricePaise: { value: 99900, pending: "Price" },                           // ₹999, all taxes included
+licence: { value: "12345678901234", pending: "FSSAI licence number" },   // example only
 ```
 
-Then run `npm run packs` to redraw the packs with the confirmed strength.
+Sizes, flavours and prices are in `packs` and `flavours` in the same files. Prices are in paise: `530000` is ₹5,300, with all taxes.
+
+Then run `npm run packs` to redraw the packs with the new facts.
 
 ## Before launch
 
 1. Fill in every `value: null` in `lib/products/` and `lib/site.ts`.
 2. Have a regulatory adviser check ingredients, amounts, category names, evidence pages and pack wording.
 3. Have a lawyer check the privacy, terms and returns pages.
-4. In Vercel, add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Then mark a country as `live` in `lib/regions.ts`. Payments switch on once the keys, every price, the delivery charge and one live country are set. They charge in rupees only.
+4. In Vercel, add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Then mark a country as `live` in `lib/regions.ts`. Payments switch on once the keys and every FSSAI licence number are set. They charge in rupees only.
 5. Update the payment and testing answers in `app/faq/page.tsx`.
 6. In Vercel, set `NEXT_PUBLIC_SITE_URL` to the final domain, and `NEXT_PUBLIC_PREVIEW` to `off`. This removes the preview strip and lets search engines in.
 

@@ -1,50 +1,53 @@
 import { getProduct } from "./products/index.ts";
-import type { Product, SafetyQuestion } from "./products/types.ts";
+import type { Flavour, Pack, Product, SafetyQuestion } from "./products/types.ts";
 
-export type CartItem = { slug: string; qty: number };
-export type CartLine = { product: Product; qty: number; totalPaise: number | null };
+export type CartItem = { slug: string; pack: string; flavour: string; qty: number };
+export type CartLine = { key: string; item: CartItem; product: Product; pack: Pack; flavour: Flavour | null; qty: number; totalPaise: number };
 export const MAX_QTY = 10;
+export const itemKey = (i: Pick<CartItem, "slug" | "pack" | "flavour">) => [i.slug, i.pack, i.flavour].filter(Boolean).join(":");
 
 const clamp = (n: number) => Math.min(MAX_QTY, Math.max(0, Math.floor(Number(n) || 0)));
 
-export function setQty(items: CartItem[], slug: string, qty: number): CartItem[] {
-  const q = clamp(qty);
-  if (q === 0) return items.filter((i) => i.slug !== slug);
-  return items.some((i) => i.slug === slug)
-    ? items.map((i) => (i.slug === slug ? { ...i, qty: q } : i))
-    : [...items, { slug, qty: q }];
+/** Fills in the first size and flavour when a choice is missing or no longer sold. */
+export function makeItem(slug: string, pack = "", flavour = "", qty = 1): CartItem | null {
+  const p = getProduct(slug);
+  if (!p) return null;
+  return { slug, pack: (p.packs.find((x) => x.id === pack) ?? p.packs[0]).id, flavour: (p.flavours.find((x) => x.id === flavour) ?? p.flavours[0])?.id ?? "", qty: clamp(qty) };
+}
+export const setQty = (items: CartItem[], key: string, qty: number): CartItem[] =>
+  items.map((i) => (itemKey(i) === key ? { ...i, qty: clamp(qty) } : i)).filter((i) => i.qty > 0);
+
+export function addItem(items: CartItem[], item: CartItem): CartItem[] {
+  const key = itemKey(item), had = items.find((i) => itemKey(i) === key);
+  return had ? setQty(items, key, had.qty + item.qty) : [...items, item];
 }
 
-export function addItem(items: CartItem[], slug: string, qty = 1): CartItem[] {
-  return setQty(items, slug, (items.find((i) => i.slug === slug)?.qty ?? 0) + qty);
-}
-
-/** Drops anything unknown, so an old saved cart can never break the page. */
+/** Drops anything unknown, so an old saved bag can never break the page. */
 export function cleanItems(raw: unknown): CartItem[] {
   if (!Array.isArray(raw)) return [];
   return raw.reduce<CartItem[]>((out, i) => {
-    const qty = clamp(i?.qty);
-    return typeof i?.slug === "string" && getProduct(i.slug) && qty > 0 ? setQty(out, i.slug, qty) : out;
+    const item = typeof i?.slug === "string" ? makeItem(i.slug, String(i.pack ?? ""), String(i.flavour ?? ""), i.qty) : null;
+    return item && item.qty > 0 ? addItem(out, item) : out;
   }, []);
 }
 
 export function toLines(items: CartItem[]): CartLine[] {
-  return items.flatMap(({ slug, qty }) => {
-    const product = getProduct(slug);
-    if (!product) return [];
-    const price = product.pricePaise.value;
-    return [{ product, qty, totalPaise: price === null ? null : price * qty }];
+  return items.flatMap((item) => {
+    const product = getProduct(item.slug);
+    const pack = product?.packs.find((x) => x.id === item.pack);
+    if (!product || !pack) return [];
+    return [{ key: itemKey(item), item, product, pack, flavour: product.flavours.find((f) => f.id === item.flavour) ?? null, qty: item.qty, totalPaise: pack.pricePaise * item.qty }];
   });
 }
+/** "60 sachets, Real Cocoa" */
+export const describe = (l: Pick<CartLine, "pack" | "flavour">) => [l.pack.label, l.flavour?.name].filter(Boolean).join(", ");
 
 export const countItems = (items: CartItem[]) => items.reduce((n, i) => n + i.qty, 0);
 
-/** Null when any price or the delivery charge is still to be confirmed. We never show a part total as if it were the total. */
+/** Null until the delivery charge is set. We never show a part total as if it were the total. */
 export function totals(lines: CartLine[], feePaise: number | null) {
-  const subtotal = lines.some((l) => l.totalPaise === null)
-    ? null
-    : lines.reduce((n, l) => n + (l.totalPaise ?? 0), 0);
-  return { subtotal, delivery: feePaise, total: subtotal === null || feePaise === null ? null : subtotal + feePaise };
+  const subtotal = lines.reduce((n, l) => n + l.totalPaise, 0);
+  return { subtotal, delivery: feePaise, total: feePaise === null ? null : subtotal + feePaise };
 }
 
 export type Answers = Record<string, "yes" | "no">;
@@ -54,7 +57,7 @@ export const answerKey = (p: Product, q: SafetyQuestion) => `${p.slug}:${q.id}`;
 export function checkSafety(lines: CartLine[], answers: Answers) {
   const open: string[] = [];
   const stopped: { slug: string; message: string }[] = [];
-  for (const { product } of lines)
+  for (const product of new Set(lines.map((l) => l.product)))
     for (const q of product.safetyQuestions) {
       const a = answers[answerKey(product, q)];
       if (!a) open.push(answerKey(product, q));

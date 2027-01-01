@@ -8,7 +8,9 @@ const general = [
   { q: "Do I have to buy more than one product?", a: "No. Every product is sold on its own, and there is no programme to join." },
   { q: "Do you offer a subscription?", a: "Not at the moment. If we add one it will be a choice, and you’ll still be able to buy once." },
   { q: "Why do you ask health questions at checkout?", a: "Because some products aren’t safe for some people. If an answer worries us, we won’t sell you that product. We don’t store your answers." },
-  { q: "How can I pay?", a: "We plan to take UPI, cards and net banking through Razorpay. Payment isn’t connected yet." },
+  { q: "How can I pay?", a: "In rupees, by UPI, card or net banking, through Razorpay. Payment isn’t connected yet." },
+  { q: "How fast is delivery?", a: "Orders leave Bengaluru within 24 hours on working days. Metro cities usually take 1 to 2 days from there, and the rest of India 2 to 5. Delivery is free." },
+  { q: "Do you deliver outside India?", a: "Not yet. We sell only in India for now." },
   { q: "Are your products tested?", a: "We’ll say so when there is a report you can open. None are published yet." },
 ];
 export default function Page() {

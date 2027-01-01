@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkSafety, cleanItems, toLines, totals, type Answers } from "@/lib/cart.ts";
+import { checkSafety, cleanItems, describe, toLines, totals, type Answers } from "@/lib/cart.ts";
 import { emptyCustomer, fullPhone, validateCustomer, type Customer } from "@/lib/customer.ts";
 import { createOrder, keyId, paymentsLive } from "@/lib/payments.ts";
 import { getRegion } from "@/lib/regions.ts";
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
   const ref = `LW${Date.now().toString(36).toUpperCase()}`;
   try {
     const order = await createOrder(total, ref, {
-      items: lines.map((l) => `${l.product.code} x${l.qty}`).join(", "),
+      items: lines.map((l) => `${l.product.code} ${describe(l)} x${l.qty}`).join(", "),
       name: customer.name,
       phone: fullPhone(customer),
       email: customer.email,

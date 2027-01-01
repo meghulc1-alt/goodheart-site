@@ -8,7 +8,7 @@ import { site } from "./site.ts";
  * Razorpay, called directly over its REST API. Razorpay's checkout covers UPI, cards and net banking.
  * Payments switch on by themselves once all of these are true:
  *   1. RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are set in Vercel
- *   2. every product on sale has a price
+ *   2. the FSSAI licence number is set in lib/site.ts and on every product
  *   3. the delivery charge is set in lib/site.ts
  *   4. at least one country is live in lib/regions.ts
  */
@@ -19,7 +19,8 @@ export const paymentsLive = () =>
   Boolean(keyId && secret) &&
   liveRegions.length > 0 &&
   site.delivery.feePaise.value !== null &&
-  products.filter((p) => p.inStock).every((p) => p.pricePaise.value !== null);
+  site.company.fssai.value !== null &&
+  products.filter((p) => p.inStock).every((p) => p.licence.value !== null);
 
 export async function createOrder(amountPaise: number, receipt: string, notes: Record<string, string>) {
   const res = await fetch("https://api.razorpay.com/v1/orders", {

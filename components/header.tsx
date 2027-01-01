@@ -40,7 +40,7 @@ export function Header() {
     <>
       {site.preview && (
         <p className="bg-night px-5 py-2 text-center text-sm text-salt/90">
-          Preview. Details in [brackets] are still to be confirmed<span className="max-sm:hidden">, and no real orders are taken</span>.
+          Preview. Details marked XXXXX are still to be confirmed<span className="max-sm:hidden">, and no real orders are taken</span>.
         </p>
       )}
       <header data-scrolled={scrolled || undefined} className="site-head sticky top-0 z-40">

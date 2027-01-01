@@ -10,6 +10,10 @@ export const products: Product[] = [natto, lactoferrin];
 
 /** Rendered by `npm run packs`. */
 export const packImage = (p: Product, view: "hero" | "front" | "back" | "back-flat" | "still") => `/packs/${p.code.toLowerCase()}-${view}.webp`;
+/** The lowest price on sale, in paise. */
+export const fromPrice = (p: Product) => Math.min(...p.packs.map((x) => x.pricePaise));
+/** True when a customer has to choose a size or flavour first. */
+export const hasOptions = (p: Product) => p.packs.length > 1 || p.flavours.length > 1;
 export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 export const getProductByCode = (code: string) =>
   products.find((p) => p.code.toLowerCase() === code.toLowerCase());
@@ -42,4 +46,4 @@ export const productsIn = (slug: string) => products.filter((p) => p.categories.
 export const activeCategories = categories.filter((c) => productsIn(c.slug).length > 0);
 export const getCategory = (slug: string) => activeCategories.find((c) => c.slug === slug);
 
-export type { Product, Fact, Chapter, SafetyQuestion, FigureId } from "./types.ts";
+export type { Product, Pack, Flavour, Fact, Chapter, SafetyQuestion, FigureId } from "./types.ts";

@@ -7,7 +7,8 @@ import { Figure } from "@/components/figures";
 import { BuyBox, Gallery, StickyBuy } from "@/components/product";
 import { Documents } from "@/components/standard";
 import { Crumbs, Faqs, FactText } from "@/components/ui";
-import { getProduct, packImage, products, type Chapter, type Fact } from "@/lib/products/index.ts";
+import { rupees } from "@/lib/cart.ts";
+import { fromPrice, getProduct, packImage, products, type Chapter, type Fact } from "@/lib/products/index.ts";
 import { getStudy } from "@/lib/science.ts";
 import { site } from "@/lib/site.ts";
 
@@ -31,13 +32,13 @@ export default async function ProductPage({ params }: P) {
   ];
   const specs: [string, Fact | string][] = [
     ["Product code", p.code], ["Main ingredient", p.ingredient], ["Source", p.source], ["Strength", p.strength], ["Format", p.format],
-    ["Pack size", p.packSize], ["Serving size", p.serving], ["Allergens", `Contains ${p.contains.join(", ").toLowerCase()}`],
+    ["Pack sizes", p.packs.map((x) => x.label).join(", ")], ...(p.flavours.length ? [["Flavours", p.flavours.map((f) => f.name).join(", ")] as [string, string]] : []), ["MRP, all taxes included", p.packs.map((x) => `${x.label}: ${rupees(x.mrpPaise)}`).join(", ")], ["Serving size", p.serving], ["Allergens", `Contains ${p.contains.join(", ").toLowerCase()}`],
     ["Shelf life", p.shelfLife], ["Country of origin", p.origin], ["Made by", p.manufacturer], ["Marketed by", site.company.legalName], ["FSSAI licence", p.licence],
   ];
   const ld = {
     "@context": "https://schema.org", "@type": "Product", name: p.fullName, sku: p.code, description: p.summary,
     brand: { "@type": "Brand", name: "Longwave Health" }, image: `${site.url}${packImage(p, "front")}`,
-    ...(p.pricePaise.value !== null && { offers: { "@type": "Offer", priceCurrency: "INR", price: p.pricePaise.value / 100, availability: p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" } }),
+    offers: { "@type": "AggregateOffer", priceCurrency: "INR", lowPrice: fromPrice(p) / 100, highPrice: Math.max(...p.packs.map((x) => x.pricePaise)) / 100, offerCount: p.packs.length * Math.max(1, p.flavours.length), availability: p.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock" },
   };
 
   return (
@@ -49,7 +50,7 @@ export default async function ProductPage({ params }: P) {
           <div className="lg:sticky lg:top-24">
             <h1 className="d1 text-[clamp(2.9rem,4.5vw,4.6rem)]"><span className="block">Longwave</span>{p.name}</h1>
             <p className="lead mt-6 max-w-[26rem]">{p.summary}</p>
-            <div className="mt-9"><BuyBox p={p} /></div>
+            <div id="choose" className="mt-9"><BuyBox p={p} /></div>
             <p className="small mt-8 border-t border-night/15 pt-6"><strong className="font-medium">Read first.</strong> {p.readFirst} <a href="#safety" className="link">Full safety notes</a></p>
             <StickyBuy p={p} />
           </div>
@@ -94,7 +95,7 @@ export default async function ProductPage({ params }: P) {
           </div>
           <div>
             <h2 className="d2">What’s in it</h2>
-            <p className="lead mt-8 max-w-[32rem]">{p.ingredient}, from {p.source.toLowerCase()}. <FactText fact={p.strength} named /></p>
+            <p className="lead mt-8 max-w-[32rem]">{p.ingredient}, from {p.source.toLowerCase()}. {p.strength.value}.</p>
             <dl className="rows mt-10">
               <Row k="Full ingredients"><FactText fact={p.otherIngredients} /></Row>
               <Row k="Nutrition"><FactText fact={p.nutrition} /></Row>
@@ -149,7 +150,7 @@ export default async function ProductPage({ params }: P) {
 }
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
-  return <div className="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[11rem_1fr]"><dt className="font-medium">{k}</dt><dd className="text-night/75">{children}</dd></div>;
+  return <div className="grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[11rem_1fr]"><dt className="font-medium">{k}</dt><dd>{children}</dd></div>;
 }
 
 /** Words beside a drawing where one helps, or a heading beside its words where it doesn't. */

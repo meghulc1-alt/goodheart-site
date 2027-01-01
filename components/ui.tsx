@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { rupees } from "@/lib/cart.ts";
 import { WORDMARK, WORDMARK_VIEWBOX } from "@/lib/logo.ts";
-import type { Fact } from "@/lib/products/index.ts";
+import { fromPrice, type Fact, type Product } from "@/lib/products/index.ts";
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
@@ -12,17 +12,13 @@ export function Wordmark({ className = "" }: { className?: string }) {
   );
 }
 
-/** Shows a confirmed fact, or a clearly marked placeholder. `named` spells out what is missing, for use inside a sentence. */
+/** Shows a confirmed fact, or XXXXX while we wait for it. `named` spells out what is missing, for use inside a sentence. */
 export function FactText({ fact, named = false }: { fact: Fact; named?: boolean }) {
-  return fact.value !== null ? <>{fact.value}</> : named ? <Tbc>{fact.pending}</Tbc> : <span className="tbc" title="Waiting for confirmation">[to be confirmed]</span>;
+  return fact.value !== null ? <>{fact.value}</> : <>{named && `${fact.pending}: `}<span className="tbc" title={`${fact.pending}: to be confirmed`}>XXXXX</span></>;
 }
 
-export const Tbc = ({ children }: { children: ReactNode }) => (
-  <span className="tbc" title="Waiting for confirmation">[{children}: to be confirmed]</span>
-);
-
-export function Price({ fact }: { fact: Fact<number> }) {
-  return fact.value !== null ? <>{rupees(fact.value)}</> : <span className="tbc" title="Waiting for confirmation">[price to be confirmed]</span>;
+export function Price({ p }: { p: Product }) {
+  return <>{p.packs.length > 1 && "From "}{rupees(fromPrice(p))}</>;
 }
 
 /** Opening block for the inner pages. */

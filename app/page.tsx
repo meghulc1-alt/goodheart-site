@@ -71,7 +71,7 @@ export default function Home() {
             <h2 id="standard" className="h2">The Longwave standard</h2>
             <p className="lead mt-6 max-w-[30rem] text-salt/80">Four rules we hold, even when it’s hard work.</p>
             <dl className="mt-14 max-w-[40rem]">{pillars.map((p) => <div key={p.title} className="border-t border-salt/20 py-7"><dt className="text-xl font-medium tracking-tight">{p.title}</dt><dd className="mt-2 text-salt/80">{p.body}</dd></div>)}</dl>
-            <p className="mt-6 max-w-[34rem] text-salt/80">Studies are published today. Ingredient lists, test reports and batch documents are <span className="tbc">[pending]</span>.</p>
+            <p className="mt-6 max-w-[34rem] text-salt/80">Studies are published today. Full label lists, test reports and batch documents: <span className="tbc">XXXXX</span></p>
             <p className="mt-7"><Link href="/approach" className="link font-medium">See every document and its status</Link></p>
           </div>
         </div>

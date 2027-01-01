@@ -1,5 +1,5 @@
 /**
- * Countries the shop is being prepared for. Nothing here is switched on.
+ * Countries the shop is being prepared for. Only India is switched on.
  * Set `live: true` only when prices, delivery, payment and the local supplement rules are all confirmed for that country.
  * docs/MARKETS.md lists what to check. Until a country is live, only practice orders work for it.
  */
@@ -19,7 +19,7 @@ const AE = ["Abu Dhabi", "Ajman", "Dubai", "Fujairah", "Ras Al Khaimah", "Sharja
 const US = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "District of Columbia", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", "Wisconsin", "Wyoming"];
 
 export const regions: Region[] = [
-  { code: "IN", name: "India", currency: "INR ₹", live: false, phone: { dial: "91", ok: /^[6-9]\d{9}$/, hint: "10 digits" }, area: { label: "State", options: IN, required: true }, post: { label: "PIN code", ok: /^[1-9]\d{5}$/, error: "Enter a 6-digit PIN code.", digits: true } },
+  { code: "IN", name: "India", currency: "INR ₹", live: true, phone: { dial: "91", ok: /^[6-9]\d{9}$/, hint: "10 digits" }, area: { label: "State", options: IN, required: true }, post: { label: "PIN code", ok: /^[1-9]\d{5}$/, error: "Enter a 6-digit PIN code.", digits: true } },
   { code: "AE", name: "United Arab Emirates", currency: "AED", live: false, phone: { dial: "971", ok: /^5\d{8}$/, hint: "9 digits, starting with 5" }, area: { label: "Emirate", options: AE, required: true }, post: { label: null, ok: /^/, error: "", digits: false } },
   { code: "GB", name: "United Kingdom", currency: "GBP £", live: false, phone: { dial: "44", ok: /^7\d{9}$/, hint: "Starting 07" }, area: { label: "County, if you use one", options: null, required: false }, post: { label: "Postcode", ok: /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i, error: "Enter a full postcode, like SW1A 1AA.", digits: false } },
   { code: "US", name: "United States", currency: "USD $", live: false, phone: { dial: "1", ok: /^[2-9]\d{2}[2-9]\d{6}$/, hint: "10 digits" }, area: { label: "State", options: US, required: true }, post: { label: "ZIP code", ok: /^\d{5}(-\d{4})?$/, error: "Enter a 5-digit ZIP code.", digits: true } },

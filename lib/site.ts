@@ -17,19 +17,19 @@ export const site = {
     legalName: "Goodheart Wellness Private Limited",
     cin: "U46309KA2026PTC230682",
     address: "Flat No. C-258, Prestige Palms, ECC Road, Whitefield, Bengaluru South, Bengaluru 560066, Karnataka, India",
-    email: { value: null, pending: "Support email" } as Fact,
-    phone: { value: null, pending: "Support phone" } as Fact,
+    email: { value: "info@longwavehealth.com", pending: "Support email" } as Fact,
+    phone: { value: "+91 98945 54451", pending: "Support phone" } as Fact,
     fssai: { value: null, pending: "FSSAI licence number" } as Fact,
     gstin: { value: null, pending: "GSTIN" } as Fact,
-    grievanceOfficer: { value: null, pending: "Grievance Officer name" } as Fact,
-    grievanceEmail: { value: null, pending: "Grievance email" } as Fact,
+    grievanceOfficer: { value: "Meghul Lakshmanan Chandran", pending: "Grievance Officer name" } as Fact,
+    grievanceEmail: { value: "info@longwavehealth.com", pending: "Grievance email" } as Fact,
   },
 
   delivery: {
     /** In paise. 0 means free delivery. */
-    feePaise: { value: null, pending: "Delivery charge" } as Fact<number>,
-    time: { value: null, pending: "Delivery time" } as Fact,
-    areas: { value: null, pending: "Delivery areas" } as Fact,
+    feePaise: { value: 0, pending: "Delivery charge" } as Fact<number>,
+    time: { value: "Metro cities in 1 to 2 days, the rest of India in 2 to 5 days", pending: "Delivery time" } as Fact,
+    areas: { value: "Across India", pending: "Delivery areas" } as Fact,
     courier: { value: null, pending: "Courier partner" } as Fact,
   },
   returns: {

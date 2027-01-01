@@ -1,4 +1,4 @@
-import { getRegion } from "./regions.ts";
+import { getRegion, liveRegions } from "./regions.ts";
 
 /** `state` and `pin` hold whatever the chosen country calls them: an emirate, a county, a ZIP code. */
 export type Customer = {
@@ -20,6 +20,11 @@ export function phoneDigits(s: string, country = "IN") {
   const tries = [d, d.replace(/^0/, ""), d.startsWith(dial) ? d.slice(dial.length).replace(/^0/, "") : d];
   return tries.find((t) => ok.test(t)) ?? d;
 }
+/** Details saved on this device, moved to a country we sell in if the old one isn’t. */
+export const restore = (saved: Partial<Customer>): Customer => {
+  const c = { ...emptyCustomer, ...saved };
+  return liveRegions.some((r) => r.code === c.country) ? c : { ...c, country: liveRegions[0]?.code ?? "IN", state: "", pin: "" };
+};
 export const fullPhone = (c: Customer) => `+${getRegion(c.country).phone.dial} ${phoneDigits(c.phone, c.country)}`;
 
 export function validateCustomer(c: Customer): Partial<Record<keyof Customer, string>> {

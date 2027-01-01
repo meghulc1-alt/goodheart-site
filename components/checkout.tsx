@@ -2,10 +2,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { answerKey, checkSafety, rupees, totals, type Answers } from "@/lib/cart.ts";
-import { emptyCustomer, fullPhone, phoneDigits, validateCustomer, type Customer, type SavedOrder } from "@/lib/customer.ts";
-import { getProduct } from "@/lib/products/index.ts";
-import { getRegion, regions } from "@/lib/regions.ts";
+import { answerKey, checkSafety, cleanItems, describe, rupees, toLines, totals, type Answers } from "@/lib/cart.ts";
+import { emptyCustomer, fullPhone, phoneDigits, restore, validateCustomer, type Customer, type SavedOrder } from "@/lib/customer.ts";
+import { getRegion, liveRegions } from "@/lib/regions.ts";
 import { site } from "@/lib/site.ts";
 import { CartLines, Totals, useCart } from "./cart";
 
@@ -55,9 +54,11 @@ export function CustomerFields({ c, set, errors }: { c: Customer; set: (c: Custo
   );
   return (
     <div className="grid gap-5 sm:grid-cols-2">
-      <Field id="country" label="Country" error={errors.country} hint={r.live ? undefined : `We don’t deliver to ${r.name} yet. You can still try a practice order.`} wide>
-        <select id="country" name="country" autoComplete="country" value={c.country} onChange={(e) => set({ ...c, country: e.target.value, state: "", pin: "" })} className="field" aria-describedby="country-note">{regions.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select>
-      </Field>
+      {liveRegions.length > 1 ? (
+        <Field id="country" label="Country" error={errors.country} wide>
+          <select id="country" name="country" autoComplete="country" value={c.country} onChange={(e) => set({ ...c, country: e.target.value, state: "", pin: "" })} className="field">{liveRegions.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select>
+        </Field>
+      ) : <p className="sm:col-span-2">We deliver within {r.name} only, for now. Delivery is free.</p>}
       <Field id="name" label="Full name" error={errors.name} wide>{input("name", "name")}</Field>
       <Field id="email" label="Email" error={errors.email}>{input("email", "email", "email", "email")}</Field>
       <Field id="phone" label={`Mobile number (+${r.phone.dial})`} error={errors.phone} hint={`${r.phone.hint}. Only used about your order.`}>{input("phone", "tel-national", "tel", "tel")}</Field>
@@ -83,7 +84,7 @@ const STEPS = ["Delivery", "Health questions", "Payment"];
 type Razorpay = new (o: Record<string, unknown>) => { open: () => void; on: (e: string, f: () => void) => void };
 
 export function Checkout({ live }: { live: boolean }) {
-  const { ready, lines, items, set, clear } = useCart();
+  const { ready, lines, items, drop, clear } = useCart();
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [c, setC] = useState<Customer>(emptyCustomer);
@@ -95,7 +96,7 @@ export function Checkout({ live }: { live: boolean }) {
   const [leaving, setLeaving] = useState(false);
   const head = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => { setC({ ...emptyCustomer, ...load(CUSTOMER, {}) }); }, []);
+  useEffect(() => { setC(restore(load(CUSTOMER, {}))); }, []);
   const safety = checkSafety(lines, answers);
   const go = (n: number) => { setStep(n); setFail(""); requestAnimationFrame(() => { head.current?.focus({ preventScroll: true }); scrollTo({ top: 0 }); }); };
 
@@ -183,7 +184,7 @@ export function Checkout({ live }: { live: boolean }) {
         {step === 1 && (
           <form onSubmit={submitAnswers}>
             <p className="lead mb-8 max-w-[38rem]">Answer for the person who will take it. We don’t store your answers{live ? ", though we check them once more before payment" : ""}.</p>
-            {lines.map(({ product: p }) => {
+            {[...new Set(lines.map((l) => l.product))].map((p) => {
               const stop = safety.stopped.filter((s) => s.slug === p.slug);
               return (
                 <section key={p.slug} className="mb-12">
@@ -209,7 +210,7 @@ export function Checkout({ live }: { live: boolean }) {
                       );
                     })}
                   </div>
-                  {stop.length > 0 && <button type="button" onClick={() => set(p.slug, 0)} className="btn btn-line mt-5">Remove {p.fullName}</button>}
+                  {stop.length > 0 && <button type="button" onClick={() => drop(p.slug)} className="btn btn-line mt-5">Remove {p.fullName}</button>}
                 </section>
               );
             })}
@@ -226,8 +227,8 @@ export function Checkout({ live }: { live: boolean }) {
             ) : (
               <div className="border border-night/15 bg-white p-5 md:p-7">
                 <h2 className="d3">Payment isn’t connected yet</h2>
-                <p className="mt-2 max-w-[36rem]">This is where the payment methods for your country will appear. You can place a practice order to see the rest of the flow. Nothing is charged, and nothing is sent.</p>
-                <ul className="mt-5 grid gap-3 sm:grid-cols-3">{["Cards", "UPI, in India", "Local methods"].map((m) => <li key={m} className="border border-dashed border-[#9c9a8e] px-4 py-3"><span className="block font-medium">{m}</span><span className="small">Not connected</span></li>)}</ul>
+                <p className="mt-2 max-w-[36rem]">This is where UPI, cards and net banking will appear, through Razorpay. You can place a practice order to see the rest of the flow. Nothing is charged, and nothing is sent.</p>
+                <ul className="mt-5 grid gap-3 sm:grid-cols-3">{["UPI", "Cards", "Net banking"].map((m) => <li key={m} className="border border-dashed border-[#9c9a8e] px-4 py-3"><span className="block font-medium">{m}</span><span className="small">Not connected</span></li>)}</ul>
               </div>
             )}
             <dl className="rows mt-8">
@@ -242,7 +243,7 @@ export function Checkout({ live }: { live: boolean }) {
       </div>
       <aside className="self-start bg-sand p-7 md:p-10 lg:sticky lg:top-28">
         <h2 className="d3">Your order</h2>
-        <ul className="my-5 space-y-2">{lines.map((l) => <li key={l.product.slug} className="flex justify-between gap-4"><span>{l.product.fullName} × {l.qty}</span><span>{l.totalPaise === null ? <span className="tbc">[price]</span> : rupees(l.totalPaise)}</span></li>)}</ul>
+        <ul className="my-5 space-y-2">{lines.map((l) => <li key={l.key} className="flex justify-between gap-4"><span>{l.product.fullName} × {l.qty}<span className="note block">{describe(l)}</span></span><span>{rupees(l.totalPaise)}</span></li>)}</ul>
         <Totals lines={lines} full />
         <Link href="/cart" className="link mt-5 inline-block">Edit bag</Link>
       </aside>
@@ -254,7 +255,7 @@ function OrderCard({ o }: { o: SavedOrder }) {
   return (
     <div className="py-5">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6"><p className="text-lg font-medium">{o.ref}</p><p>{new Date(o.placedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })}</p></div>
-      <p className="mt-1">{o.items.map((i) => `${getProduct(i.slug)?.fullName ?? i.slug} × ${i.qty}`).join(", ")}</p>
+      <p className="mt-1">{toLines(cleanItems(o.items)).map((l) => `${l.product.fullName}, ${describe(l)} × ${l.qty}`).join("; ")}</p>
       <p className="small mt-1">{o.status === "paid" ? "Paid. We’ll email you when it ships." : "Practice order. Nothing was charged, and nothing will be sent."}</p>
     </div>
   );
@@ -297,7 +298,7 @@ export function Account() {
   const [errors, setErrors] = useState<Partial<Record<keyof Customer, string>>>({});
   const [orders, setOrders] = useState<SavedOrder[] | null>(null);
   const [said, setSaid] = useState("");
-  useEffect(() => { setC({ ...emptyCustomer, ...load(CUSTOMER, {}) }); setOrders(loadOrders()); }, []);
+  useEffect(() => { setC(restore(load(CUSTOMER, {}))); setOrders(loadOrders()); }, []);
   const wipe = () => {
     try { localStorage.removeItem(CUSTOMER); localStorage.removeItem(ORDERS); } catch { /* nothing to clear */ }
     setC(emptyCustomer); setOrders([]); setErrors({}); setSaid("Deleted from this device.");

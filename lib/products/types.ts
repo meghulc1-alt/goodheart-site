@@ -19,6 +19,10 @@ export type Chapter = {
   sources?: string[];
 };
 
+/** Prices are in paise and include all taxes. 530000 means ₹5,300. `mrpPaise` is the maximum retail price printed on the pack. */
+export type Pack = { id: string; label: string; lasts: string; pricePaise: number; mrpPaise: number };
+export type Flavour = { id: string; name: string; note: string };
+
 export type SafetyQuestion = {
   id: string;
   question: string;
@@ -48,7 +52,10 @@ export type Product = {
 
   strength: Fact;
   format: Fact;
-  packSize: Fact;
+  /** Sizes on sale, smallest first. Every size is the same product at a different count. */
+  packs: Pack[];
+  /** Leave empty when there is nothing to choose. */
+  flavours: Flavour[];
   serving: Fact;
   directions: Fact;
   otherIngredients: Fact;
@@ -58,10 +65,6 @@ export type Product = {
   origin: Fact;
   manufacturer: Fact;
   licence: Fact;
-  /** Price a customer pays, in paise, including all taxes. 49900 means ₹499. */
-  pricePaise: Fact<number>;
-  /** Optional. Leave null and the subscription choice stays off the page. */
-  subscription: { pricePaise: number; everyDays: number } | null;
   inStock: boolean;
 
   readFirst: string;

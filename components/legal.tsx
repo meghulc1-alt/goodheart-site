@@ -20,16 +20,21 @@ export function Policy({ title, lead, sections, updated = "1 January 2027", draf
 
 export const UL = ({ items }: { items: ReactNode[] }) => <ul>{items.map((i, k) => <li key={k}>{i}</li>)}</ul>;
 
+/** Email and phone, as links. */
+export function Reach() {
+  const { email, phone } = site.company;
+  return <>Email: <a href={`mailto:${email.value}`} className="link">{email.value}</a><br />Phone: <a href={`tel:${phone.value?.replace(/ /g, "")}`} className="link">{phone.value}</a></>;
+}
 export function CompanyDetails() {
   const c = site.company;
-  return <p>{c.legalName}<br />CIN {c.cin}<br />{c.address}<br />Email: <FactText fact={c.email} /><br />Phone: <FactText fact={c.phone} /></p>;
+  return <p>{c.legalName}<br />CIN {c.cin}<br />{c.address}<br /><Reach /></p>;
 }
 export function Grievance() {
   const c = site.company;
   return (
     <>
       <p>For a complaint about this website, an order or your personal data, write to our Grievance Officer. We acknowledge every complaint within 48 hours and aim to resolve it within 30 days.</p>
-      <p>Name: <FactText fact={c.grievanceOfficer} /><br />Email: <FactText fact={c.grievanceEmail} /><br />Address: {c.legalName}, {c.address}</p>
+      <p>Name: <FactText fact={c.grievanceOfficer} /><br />Email: <a href={`mailto:${c.grievanceEmail.value}`} className="link">{c.grievanceEmail.value}</a><br />Address: {c.legalName}, {c.address}</p>
     </>
   );
 }

@@ -12,10 +12,15 @@ A starting checklist from public sources, read in January 2027. It is not legal 
 - [ ] Product liability insurance that covers the country.
 - [ ] Privacy law for the country's customers.
 
-## India
-- [ ] Choose the category with your adviser: health supplement, or nutraceutical. It decides which ingredient lists and front-of-pack words apply.
-- [ ] Check that nattokinase and bovine lactoferrin are listed for that category, and at what daily amounts. We did not confirm this. An ingredient that isn't listed needs FSSAI approval first.
-- [ ] FSSAI licence for the company and the manufacturer.
+## India (selling first)
+- [x] Both ingredients are listed in Schedule III, Part B of the FSSAI nutraceutical list (direction of March 2022): "Nattokinase enzyme (as Soy bean Fibrinase)", item 127, and "Lactoferrin", item 100. Oat beta-glucan is item 23.
+- [ ] That list gives no daily amount for any of them. Ask your adviser what evidence supports **10,000 FU** and **1,000 mg** a day, and whether FSSAI has changed the list since.
+- [ ] Category. Schedule III ingredients usually point to **"NUTRACEUTICAL"**. The packs say "Health supplement" today. Settle this before printing.
+- [ ] FSSAI licence numbers for the company and the manufacturer, and the GSTIN.
+- [ ] Nutrition table, full ingredient list with amounts, softgel shell source, vegetarian or non-vegetarian mark, shelf life, storage for Natto.
+- [ ] MRP. The site lists the earlier struck-through prices as MRP. Confirm them, and that they match the printed pack.
+- [ ] Oats: check the allergen wording with your adviser, including gluten.
+- [ ] Courier contract. The delivery page shows typical express times, not a promise from a courier.
 
 ## United Kingdom
 - [ ] **Natto.** The rules retained from the EU authorise one fermented soybean extract as a novel food, for adult supplements at up to 100 mg a day, excluding pregnancy and breastfeeding, with a warning about use alongside medicines. Check that your ingredient matches that specification. If it doesn't, it may need its own authorisation.

@@ -41,7 +41,8 @@ const BAND = { top: 236, bottom: 1540, amp: 92, lines: 27 };
 const text = (x, y, size, s, { weight = 400, fill = NIGHT, anchor = "start", mono = false, track = mono ? 0 : -0.012 } = {}) =>
   `<text x="${x}" y="${y}" font-family="${mono ? "DM Mono" : "Instrument Sans"}" font-size="${size}" font-weight="${weight}" fill="${fill}" text-anchor="${anchor}" letter-spacing="${track}em">${esc(s)}</text>`;
 
-const strength = (p) => p.strength.value ?? (p.strength.pending.includes("FU") ? "[Strength] FU" : "[Strength] mg");
+const strength = (p) => p.strength.value ?? "XXXXX";
+const amount = (p) => strength(p).replace(/ per .*/, "");
 
 const faces = {
   front(p) {
@@ -52,7 +53,7 @@ const faces = {
       text(926, 138, 40, p.code, { mono: true, anchor: "end" }),
       `<text transform="translate(${74 + cap} 1492) rotate(-90)" font-family="Instrument Sans" font-weight="500" font-size="${p.pack.nameSize}" letter-spacing="-0.045em" fill="${NIGHT}">${p.name}</text>`,
       text(74, 1668, 62, p.ingredient, { weight: 600 }),
-      text(74, 1740, 62, strength(p)),
+      text(74, 1740, 62, amount(p)),
       ...p.pack.note.map((n, i) => text(606, 1634 + i * 42, 34, n, { weight: i === 2 || i === 3 ? 600 : 400 })),
     ];
   },
@@ -69,19 +70,19 @@ const faces = {
     const row = (y, t, lines) => [text(54, y, 32, t, { weight: 600 }), ...lines.map((l, i) => text(54, y + 42 + i * 38, 30, l))];
     return [
       longL(54, 90, 120, NIGHT),
-      ...row(340, "How to take it", ["[Approved directions]"]),
-      ...row(480, "Ingredients", ["[Full ingredient list]"]),
-      ...row(620, "Allergens", [`Contains ${p.contains.join(", ").toLowerCase()}.`]),
-      ...row(760, "Store", ["[Storage instructions]"]),
-      ...row(900, "Made by", ["[Manufacturer name", "and address]"]),
+      ...row(300, "How to take it", p.slug === "natto" ? ["One sachet in 250 ml", "of water every morning,", "on an empty stomach."] : ["One softgel a day", "with water."]),
+      ...row(500, "Ingredients", p.slug === "natto" ? ["Nattokinase, oat fibre,", "flavour. XXXXX"] : ["Lactoferrin. XXXXX"]),
+      ...row(640, "Allergens", [`Contains ${p.contains.join(", ").toLowerCase()}.`]),
+      ...row(750, "Store", p.storage.value ? ["Cap closed, in a cool,", "dry place."] : ["XXXXX"]),
+      ...row(890, "Made by", ["XXXXX"]),
       ...row(1080, "Marketed by", ["Goodheart Wellness", "Private Limited", "Flat No. C-258,", "Prestige Palms, ECC Road,", "Whitefield,", "Bengaluru 560066"]),
-      ...row(1410, "Customer care", ["[Phone] [Email]"]),
-      text(54, 1690, 28, "[FSSAI logo]", { mono: true }),
-      text(54, 1732, 28, "Lic. No. [licence]", { mono: true }),
+      ...row(1410, "Customer care", ["+91 98945 54451", "info@longwavehealth.com"]),
+      text(54, 1690, 28, "FSSAI", { mono: true }),
+      text(54, 1732, 28, "Lic. No. XXXXX", { mono: true }),
     ];
   },
   back(p) {
-    const rows = [["Per serving", "Amount"], [p.ingredient, strength(p)], ["Energy", "[00 kcal]"], ["Protein", "[0 g]"], ["Carbohydrate", "[0 g]"], ["Total sugars", "[0 g]"], ["Fat", "[0 g]"]];
+    const rows = [["Per serving", "Amount"], [p.ingredient, amount(p)], ["Energy", "XXXXX"], ["Protein", "XXXXX"], ["Carbohydrate", "XXXXX"], ["Total sugars", "XXXXX"], ["Fat", "XXXXX"]];
     const wrap = (s, n) => s.split(" ").reduce((a, w) => ((a.at(-1) + " " + w).trim().length > n ? a.push(w) : (a[a.length - 1] = (a.at(-1) + " " + w).trim()), a), [""]);
     const read = wrap(`${p.readFirst} Not for medicinal use. Do not exceed the recommended daily usage. Not a substitute for a varied diet. Keep out of reach of children.`, 47);
     return [
@@ -99,12 +100,12 @@ const faces = {
       text(106, 1054, 36, "Read first", { weight: 600 }),
       ...read.map((l, i) => text(106, 1100 + i * 42, 33, l)),
       `<rect x="74" y="1500" width="240" height="240" fill="none" stroke="${NIGHT}" stroke-width="3" stroke-dasharray="10 8"/>`,
-      text(194, 1612, 28, "[QR code]", { mono: true, anchor: "middle" }),
+      text(194, 1612, 28, "QR code", { mono: true, anchor: "middle" }),
       text(194, 1650, 26, "evidence page", { mono: true, anchor: "middle" }),
       text(354, 1534, 32, "Scan for the studies,", { weight: 600 }),
       text(354, 1574, 32, "their limits and this", { weight: 600 }),
       text(354, 1614, 32, "batch’s documents.", { weight: 600 }),
-      ...["Batch [no.]", "Made [date]", "Use by [date]", "MRP ₹[price]", "Net qty [qty]", "[Veg mark]"].map((s, i) =>
+      ...["Batch XXXXX", "Made XXXXX", "Use by XXXXX", "MRP XXXXX", "Net qty XXXXX", "FSSAI XXXXX"].map((s, i) =>
         text(i % 2 ? 690 : 354, 1676 + Math.floor(i / 2) * 42, 28, s, { mono: true })),
     ];
   },

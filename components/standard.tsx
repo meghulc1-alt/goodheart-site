@@ -24,7 +24,7 @@ export function Documents({ only }: { only?: string }) {
         <tbody>
           <tr className="border-b border-night/15"><th className={cell}>Studies and their limits</th>{list.map((p) => <td key={p.slug} className={cell}><a className="link" href={`/evidence/${p.code.toLowerCase()}`}>Read</a></td>)}</tr>
           {DOCS.map((d) => (
-            <tr key={d} className="border-b border-night/15"><th className={cell}>{d}</th>{list.map((p) => <td key={p.slug} className={cell}><span className="tbc">[pending]</span></td>)}</tr>
+            <tr key={d} className="border-b border-night/15"><th className={cell}>{d}</th>{list.map((p) => <td key={p.slug} className={cell}><span className="tbc">XXXXX</span></td>)}</tr>
           ))}
         </tbody>
       </table>

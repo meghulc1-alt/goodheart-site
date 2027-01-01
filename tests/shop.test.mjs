@@ -1,34 +1,37 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addItem, checkSafety, cleanItems, rupees, setQty, toLines, totals } from "../lib/cart.ts";
+import { addItem, checkSafety, cleanItems, makeItem, rupees, setQty, toLines, totals } from "../lib/cart.ts";
 import { emptyCustomer, phoneDigits, validateCustomer } from "../lib/customer.ts";
 import { activeCategories, products, productsIn } from "../lib/products/index.ts";
 import { regions } from "../lib/regions.ts";
 import { search } from "../lib/search.ts";
 import { getStudy, ingredients } from "../lib/science.ts";
 
-test("cart adds, merges, caps and removes", () => {
-  let c = addItem([], "natto", 2);
-  c = addItem(c, "natto", 1);
-  assert.deepEqual(c, [{ slug: "natto", qty: 3 }]);
-  assert.equal(addItem(c, "natto", 99)[0].qty, 10);
-  assert.deepEqual(setQty(c, "natto", 0), []);
+test("the bag adds, merges, caps and removes", () => {
+  let c = addItem([], makeItem("natto", "60", "orange", 2));
+  c = addItem(c, makeItem("natto", "60", "orange", 1));
+  assert.deepEqual(c, [{ slug: "natto", pack: "60", flavour: "orange", qty: 3 }]);
+  c = addItem(c, makeItem("natto", "60", "cocoa"));
+  assert.equal(c.length, 2); // another flavour is another line
+  assert.equal(addItem(c, makeItem("natto", "60", "orange", 99))[0].qty, 10);
+  assert.equal(setQty(c, "natto:60:orange", 0).length, 1);
 });
-test("a broken saved cart is cleaned", () => {
-  assert.deepEqual(cleanItems([{ slug: "gone", qty: 1 }, { slug: "natto", qty: "2" }, null, { slug: "lactoferrin", qty: -4 }]), [{ slug: "natto", qty: 2 }]);
+test("an old or broken saved bag is cleaned", () => {
+  assert.deepEqual(cleanItems([{ slug: "gone", qty: 1 }, { slug: "natto", qty: "2" }, null, { slug: "lactoferrin", qty: -4 }]), [{ slug: "natto", pack: "30", flavour: "cocoa", qty: 2 }]);
+  assert.deepEqual(cleanItems([{ slug: "lactoferrin", pack: "999", flavour: "x", qty: 1 }]), [{ slug: "lactoferrin", pack: "30", flavour: "", qty: 1 }]);
   assert.deepEqual(cleanItems("x"), []);
 });
-test("totals work with real prices, and stay unknown without them", () => {
-  const [a, b] = products;
-  const lines = [{ product: a, qty: 2, totalPaise: 2 * 129900 }, { product: b, qty: 1, totalPaise: 199950 }];
-  assert.deepEqual(totals(lines, 4900), { subtotal: 459750, delivery: 4900, total: 464650 });
-  assert.equal(totals([{ ...lines[0], totalPaise: null }, lines[1]], 0).total, null);
+test("prices match the confirmed list", () => {
+  const price = (slug) => products.find((p) => p.slug === slug).packs.map((x) => x.pricePaise / 100);
+  assert.deepEqual(price("natto"), [5300, 9300, 13000]);
+  assert.deepEqual(price("lactoferrin"), [11999]);
+  const lines = toLines([makeItem("natto", "90", "cocoa", 2), makeItem("lactoferrin")]);
+  assert.deepEqual(totals(lines, 0), { subtotal: 3799900, delivery: 0, total: 3799900 });
   assert.equal(totals(lines, null).total, null);
-  assert.equal(rupees(464650), "₹4,646.50");
-  assert.equal(rupees(12345600), "₹1,23,456");
+  assert.equal(rupees(3799900), "₹37,999");
 });
 test("blood thinners stop Natto, and surgery only warns", () => {
-  const lines = toLines([{ slug: "natto", qty: 1 }]);
+  const lines = toLines([makeItem("natto", "30", "cocoa"), makeItem("natto", "90", "orange")]);
   const no = Object.fromEntries(lines[0].product.safetyQuestions.map((q) => [`natto:${q.id}`, "no"]));
   assert.equal(checkSafety(lines, {}).clear, false);
   assert.equal(checkSafety(lines, no).clear, true);
@@ -51,7 +54,7 @@ test("addresses adapt to the country", () => {
   assert.ok(validateCustomer({ ...base, country: "US", phone: "212 555 0123", state: "Karnataka", pin: "1000" }).state);
   assert.ok(validateCustomer({ ...base, country: "XX", phone: "1", state: "", pin: "" }).country);
   assert.equal(phoneDigits("+44 7700 900123", "GB"), "7700900123");
-  assert.ok(regions.every((r) => r.live === false)); // change this line on the day a country goes live
+  assert.deepEqual(regions.filter((r) => r.live).map((r) => r.code), ["IN"]); // change this on the day another country goes live
 });
 test("search finds products, allergens and studies", () => {
   assert.equal(search("natto")[0].title, "Longwave Natto");

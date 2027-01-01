@@ -2,10 +2,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { addItem, cleanItems, countItems, MAX_QTY, rupees, setQty, toLines, totals, type CartItem, type CartLine } from "@/lib/cart.ts";
+import { addItem, cleanItems, countItems, describe, makeItem, MAX_QTY, rupees, setQty, toLines, totals, type CartItem, type CartLine } from "@/lib/cart.ts";
 import { packImage } from "@/lib/products/index.ts";
 import { site } from "@/lib/site.ts";
-import { Tbc } from "./ui";
 
 const KEY = "lw-cart";
 type Ctx = {
@@ -13,8 +12,10 @@ type Ctx = {
   items: CartItem[];
   lines: CartLine[];
   count: number;
-  add: (slug: string, qty?: number) => void;
-  set: (slug: string, qty: number) => void;
+  add: (slug: string, qty?: number, pack?: string, flavour?: string) => void;
+  set: (key: string, qty: number) => void;
+  /** Takes every size and flavour of one product out of the bag. */
+  drop: (slug: string) => void;
   clear: () => void;
   open: () => void;
 };
@@ -49,13 +50,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const value: Ctx = {
     ready, items, lines, count: countItems(items), open,
-    add: (slug, qty = 1) => {
-      const next = addItem(items, slug, qty);
-      save(next);
-      setNote(`${toLines([{ slug, qty }])[0]?.product.fullName} is in your bag.`);
+    add: (slug, qty = 1, pack, flavour) => {
+      const item = makeItem(slug, pack, flavour, qty);
+      if (!item) return;
+      save(addItem(items, item));
+      setNote(`${toLines([item])[0]?.product.fullName} is in your bag.`);
       open();
     },
-    set: (slug, qty) => save(setQty(items, slug, qty)),
+    set: (key, qty) => save(setQty(items, key, qty)),
+    drop: (slug) => save(items.filter((i) => i.slug !== slug)),
     clear: () => save([]),
   };
 
@@ -105,8 +108,8 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
   const { lines, set } = useCart();
   return (
     <ul className="divide-y divide-night/15">
-      {lines.map(({ product: p, qty, totalPaise }) => (
-        <li key={p.slug} className="flex gap-5 py-6">
+      {lines.map(({ key, product: p, pack, flavour, qty, totalPaise }) => (
+        <li key={key} className="flex gap-5 py-6">
           <Link href={`/products/${p.slug}`} tabIndex={-1} aria-hidden="true" className={`relative shrink-0 self-start overflow-hidden ${compact ? "h-32 w-[6.4rem]" : "h-40 w-32 md:h-56 md:w-44"}`} style={{ background: p.colour.ground }}>
             <Image src={packImage(p, "front")} alt="" fill sizes="180px" className="object-contain p-[8%]" />
           </Link>
@@ -115,11 +118,11 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
               <h3 className="d3"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3>
               <span className="note">{p.code}</span>
             </div>
-            <p className="small mt-1">{p.ingredient}. {p.packSize.value ?? <Tbc>{p.packSize.pending}</Tbc>}</p>
-            <p className="mt-2 font-medium">{totalPaise === null ? <span className="tbc font-normal">[price to be confirmed]</span> : rupees(totalPaise)}</p>
+            <p className="small mt-1">{describe({ pack, flavour })}</p>
+            <p className="mt-2 font-medium">{rupees(totalPaise)}</p>
             <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-              <Quantity value={qty} onChange={(n) => set(p.slug, n)} name={p.fullName} />
-              <button onClick={() => set(p.slug, 0)} className="link small min-h-11" aria-label={`Remove ${p.fullName}`}>Remove</button>
+              <Quantity value={qty} onChange={(n) => set(key, n)} name={p.fullName} />
+              <button onClick={() => set(key, 0)} className="link small min-h-11" aria-label={`Remove ${p.fullName}`}>Remove</button>
             </div>
           </div>
         </li>
@@ -131,20 +134,22 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
 export function Totals({ lines, full = false }: { lines: CartLine[]; full?: boolean }) {
   const t = totals(lines, site.delivery.feePaise.value);
   const row = "flex justify-between gap-6 py-1";
-  const unknown = <span className="tbc">[to be confirmed]</span>;
+  const unknown = <span className="tbc">XXXXX</span>;
   return (
     <dl>
-      <div className={row}><dt>Subtotal</dt><dd>{t.subtotal === null ? unknown : rupees(t.subtotal)}</dd></div>
+      <div className={row}><dt>Subtotal</dt><dd>{rupees(t.subtotal)}</dd></div>
       <div className={row}><dt>Delivery</dt><dd>{t.delivery === null ? unknown : t.delivery === 0 ? "Free" : rupees(t.delivery)}</dd></div>
       {full && <div className={row}><dt>Taxes</dt><dd>Included in the price</dd></div>}
       <div className="mt-2 flex justify-between gap-6 border-t border-night pt-3 text-xl font-medium ">
-        <dt>Total</dt><dd>{t.total === null ? <span className="tbc text-base font-normal">[to be confirmed]</span> : rupees(t.total)}</dd>
+        <dt>Total</dt><dd>{t.total === null ? <span className="tbc">XXXXX</span> : rupees(t.total)}</dd>
       </div>
     </dl>
   );
 }
 
-export function AddToCart({ slug, name, className = "btn-night", label = "Add to bag" }: { slug: string; name: string; className?: string; label?: string }) {
+/** Adds the product, or sends the customer to choose a size and flavour first. */
+export function AddToCart({ slug, name, options = false }: { slug: string; name: string; options?: boolean }) {
   const { add } = useCart();
-  return <button type="button" onClick={() => add(slug)} className={`btn ${className}`} aria-label={`${label}: ${name}`}>{label}</button>;
+  if (options) return <Link href={`/products/${slug}#choose`} className="btn btn-night" aria-label={`Choose a pack: ${name}`}>Choose a pack</Link>;
+  return <button type="button" onClick={() => add(slug)} className="btn btn-night" aria-label={`Add to bag: ${name}`}>Add to bag</button>;
 }

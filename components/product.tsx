@@ -1,10 +1,9 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { rupees } from "@/lib/cart.ts";
-import { activeCategories, packImage, products, type Product } from "@/lib/products/index.ts";
-import { site } from "@/lib/site.ts";
+import { activeCategories, fromPrice, hasOptions, packImage, products, type Product } from "@/lib/products/index.ts";
 import { AddToCart, Quantity, useCart } from "./cart";
 import { FactText, Price } from "./ui";
 
@@ -16,10 +15,11 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
       <Link href={`/products/${p.slug}`} className="reveal relative block aspect-[4/5] overflow-hidden" style={{ background: p.colour.ground }} aria-label={`View ${p.fullName}`}>
         <Image src={packImage(p, "hero")} alt={`${p.fullName} carton. Pack design concept.`} fill priority={priority} quality={85} sizes="(min-width: 48rem) 46vw, 92vw" className="object-contain object-bottom px-[9%] pt-[12%] pb-[9%]" />
       </Link>
-      <div className="mt-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"><h3 className="d3"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><p><Price fact={p.pricePaise} /></p></div>
+      <div className="mt-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"><h3 className="d3"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><p><Price p={p} /></p></div>
       <p className="mt-2 max-w-[28rem]">{p.summary}</p>
+      <p className="mt-2">{p.strength.value}, {p.format.value?.toLowerCase()}</p>
       <p className="note mt-4 max-w-[30rem]">{p.readFirst}</p>
-      <div className="mt-7"><AddToCart slug={p.slug} name={p.fullName} /></div>
+      <div className="mt-7"><AddToCart slug={p.slug} name={p.fullName} options={hasOptions(p)} /></div>
     </article>
   );
 }
@@ -41,29 +41,50 @@ export function Gallery({ p }: { p: Product }) {
   );
 }
 
+const choice = "flex cursor-pointer items-center justify-between gap-4 border border-night/25 px-4 transition-colors hover:border-night has-checked:border-night has-checked:bg-white has-checked:shadow-[inset_0_0_0_1px_var(--color-night)] has-focus-visible:outline-2 has-focus-visible:outline-offset-4";
+
 export function BuyBox({ p, heading = false }: { p: Product; heading?: boolean }) {
   const { add } = useCart();
+  const id = useId();
   const [qty, setQty] = useState(1);
-  const price = p.pricePaise.value;
+  const [packId, setPack] = useState(p.packs[0].id);
+  const [flavourId, setFlavour] = useState(p.flavours[0]?.id ?? "");
+  const pack = p.packs.find((x) => x.id === packId)!;
+  const flavour = p.flavours.find((x) => x.id === flavourId);
   const facts: [string, React.ReactNode][] = [
     ["Strength", <FactText key="s" fact={p.strength} />],
-    ["Pack size", <FactText key="p" fact={p.packSize} />],
     ["Serving", <FactText key="v" fact={p.serving} />],
-    ["Delivery", <FactText key="d" fact={site.delivery.time} />],
+    ...(p.packs.length === 1 ? [["Pack", `${pack.label}, lasts ${pack.lasts}`] as [string, string]] : []),
+    ["Delivery", "Free across India"],
   ];
   return (
     <div>
       {heading && <h2 className="d2 mb-8">{p.fullName}</h2>}
       <dl className="rows">
-        {facts.map(([k, v]) => <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 py-3.5"><dt className="text-night/75">{k}</dt><dd className="text-right">{v}</dd></div>)}
+        {facts.map(([k, v]) => <div key={k} className="grid grid-cols-[6rem_1fr] gap-4 py-3.5"><dt className="text-night/75">{k}</dt><dd className="text-right">{v}</dd></div>)}
       </dl>
-      <p className="mt-8 text-xl font-medium"><Price fact={p.pricePaise} /></p>
-      <p className="note mt-1">One-time purchase. All taxes included.</p>
-      <div className="mt-6 flex flex-wrap gap-3">
+      {p.flavours.length > 0 && (
+        <fieldset className="mt-8">
+          <legend className="font-medium">Flavour</legend>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {p.flavours.map((f) => <label key={f.id} className={`${choice} min-h-13`}><input type="radio" name={`${id}-flavour`} checked={f.id === flavourId} onChange={() => setFlavour(f.id)} className="sr-only" />{f.name}</label>)}
+          </div>
+          <p className="note mt-2" aria-live="polite">{flavour?.note}</p>
+        </fieldset>
+      )}
+      {p.packs.length > 1 && (
+        <fieldset className="mt-6">
+          <legend className="font-medium">Pack</legend>
+          <div className="mt-3 grid gap-2">
+            {p.packs.map((x) => <label key={x.id} className={`${choice} min-h-14`}><input type="radio" name={`${id}-pack`} checked={x.id === packId} onChange={() => setPack(x.id)} className="sr-only" /><span>{x.label}<span className="note ml-2">lasts {x.lasts}</span></span><span>{rupees(x.pricePaise)}</span></label>)}
+          </div>
+        </fieldset>
+      )}
+      <p className="mt-8 text-2xl font-medium tracking-tight" aria-live="polite">{rupees(pack.pricePaise * qty)}</p>
+      <p className="note mt-1">All taxes included. One-time purchase.</p>
+      <div className="mt-5 flex flex-wrap gap-3">
         <Quantity value={qty} onChange={setQty} name={p.fullName} />
-        <button type="button" disabled={!p.inStock} onClick={() => add(p.slug, qty)} className="btn btn-night flex-1">
-          {!p.inStock ? "Out of stock" : price === null ? "Add to bag" : `Add to bag, ${rupees(price * qty)}`}
-        </button>
+        <button type="button" disabled={!p.inStock} onClick={() => add(p.slug, qty, packId, flavourId)} className="btn btn-night flex-1">{p.inStock ? "Add to bag" : "Out of stock"}</button>
       </div>
     </div>
   );
@@ -89,8 +110,8 @@ export function StickyBuy({ p }: { p: Product }) {
       <div ref={mark} />
       <div inert={!on} className={`fixed inset-x-0 bottom-0 z-30 border-t border-night/15 bg-salt transition-transform duration-300 ${on ? "" : "translate-y-full"}`}>
         <div className="wrap flex items-center justify-between gap-5 py-3">
-          <p className="min-w-0"><span className="block truncate font-medium">{p.fullName}</span><span className="small"><Price fact={p.pricePaise} /></span></p>
-          <AddToCart slug={p.slug} name={p.fullName} />
+          <p className="min-w-0"><span className="block truncate font-medium">{p.fullName}</span><span className="small"><Price p={p} /></span></p>
+          <AddToCart slug={p.slug} name={p.fullName} options={hasOptions(p)} />
         </div>
       </div>
     </>
@@ -124,12 +145,11 @@ export function ShopGrid() {
 
   const allergens = [...new Set(products.flatMap((p) => p.contains))];
   const types = [...new Set(products.map((p) => p.ingredientType))];
-  const priced = products.every((p) => p.pricePaise.value !== null);
   const list = products
     .filter((p) => (!cat || p.categories.includes(cat)) && (!type || p.ingredientType === type) && !p.contains.some((c) => avoid.includes(c)))
     .sort((a, b) =>
       sort === "name" ? a.name.localeCompare(b.name)
-      : sort === "price" ? (a.pricePaise.value ?? 0) - (b.pricePaise.value ?? 0)
+      : sort === "price" ? fromPrice(a) - fromPrice(b)
       : a.code.localeCompare(b.code));
   const filtered = Boolean(cat || type || avoid.length);
   const pick = "h-12 w-full border border-[#9c9a8e] bg-white px-3 text-base";
@@ -164,7 +184,7 @@ export function ShopGrid() {
             <select className={`${pick} mt-1`} value={sort} onChange={(e) => change({ sort: e.target.value })}>
               <option value="code">Product code</option>
               <option value="name">Name</option>
-              {priced && <option value="price">Price, low to high</option>}
+              <option value="price">Price, low to high</option>
             </select>
           </label>
         </div>
