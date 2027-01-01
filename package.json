@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --test",
-    "packs": "node scripts/packs/export-art.mjs && python3 scripts/packs/faces.py && python3 scripts/packs/render.py"
+    "packs": "node scripts/packs/export-art.mjs && python3 scripts/packs/faces.py && python3 scripts/packs/render.py",
+    "scenes": "python3 scripts/packs/scenes.py"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^6.0.1",

@@ -1,10 +1,71 @@
-export type Post = { slug: string; title: string; summary: string; minutes: number; words: string; body: ({ h: string } | { p: string } | { ul: string[] })[]; sources?: string[]; product?: string };
+export type Category = "Ingredients" | "Reading labels" | "Reading research";
+export const categories: Category[] = ["Ingredients", "Reading labels", "Reading research"];
+/** `sources` are ids in lib/science.ts. `links` are anything else the article rests on. */
+export type Post = { slug: string; title: string; summary: string; category: Category; minutes: number; words: string; body: ({ h: string } | { p: string } | { ul: string[] } | { q: string })[]; sources?: string[]; links?: { by: string; title: string; where: string; url: string }[]; product?: string };
 
 export const posts: Post[] = [
+  {
+    slug: "breakfast-tied-in-straw",
+    title: "A breakfast tied in straw",
+    summary: "How a bundle of rice straw made natto, long before anyone knew why.",
+    category: "Ingredients",
+    minutes: 3,
+    words: "natto history japan soybean straw fermentation bacillus subtilis vitamin k warfarin",
+    product: "natto",
+    body: [
+      { p: "Boil some soybeans. Wrap them in rice straw while they’re hot. Keep the bundle warm, and wait a day or two." },
+      { p: "That was the whole recipe. It worked because of something nobody could see." },
+      { h: "What was living in the straw" },
+      { p: "Rice straw carries a bacterium called Bacillus subtilis. In a warm bundle of cooked beans it multiplies, and the beans turn brown, strong-smelling and sticky. The long threads are mostly a chain of one amino acid, glutamic acid." },
+      { q: "The straw was the wrapper. It was also the starter." },
+      { p: "How natto began is less certain. One popular story has an eleventh-century commander feeding his horses on hot beans carried in straw sacks. It’s a good story, and there’s no proof of it." },
+      { h: "When the straw went away" },
+      { p: "Straw carries other microbes too, so every batch was a small gamble. In the early twentieth century, Japanese researchers learned to grow the right bacterium on its own. In 1918 Jun Hanzawa of Hokkaido published a cleaner method, using a pure culture and thin wooden boxes. Most natto today comes in small packs, though straw bundles are still made." },
+      { h: "Where nattokinase comes in" },
+      { p: "The same bacterium makes an enzyme as it works on the beans. That enzyme is nattokinase. A supplement contains the enzyme and not the breakfast, so what’s true of one isn’t always true of the other." },
+      { h: "A caution about the food itself" },
+      { p: "Natto is very rich in vitamin K, which helps blood to clot. Vitamin K can work against warfarin. If you take a blood thinner, talk to your doctor before you eat natto, and before you take nattokinase." },
+    ],
+    links: [
+      { by: "Kimura K, Kubo Y", title: "Overview of studies on Bacillus subtilis (natto) bacteriophages", where: "Japan Agricultural Research Quarterly", url: "https://www.jircas.go.jp/sites/default/files/publication/jarq/46-04-04_0.pdf" },
+      { by: "Afzaal M, Saeed F, Islam F, et al.", title: "Nutritional health perspective of natto: a critical review", where: "Biochemistry Research International, 2022", url: "https://doi.org/10.1155/2022/5863887" },
+      { by: "Hokkaido University", title: "Natto bacteria: a result of the spirit of practical learning", where: "Financial Report 2021", url: "https://issuu.com/hokkaidouniversity-gro/docs/financial-report2021-2/s/14401036" },
+    ],
+  },
+  {
+    slug: "start-with-the-back",
+    title: "Start with the back",
+    summary: "The front of a pack is written to be liked. Six things to look for on the other side.",
+    category: "Reading labels",
+    minutes: 3,
+    words: "label pack read fssai health supplement ingredient blend amount serving allergen licence",
+    body: [
+      { p: "Pick up any supplement and turn it round. The type gets smaller and the adjectives stop. This is the useful side." },
+      { h: "The name of the ingredient" },
+      { p: "You want a name you could look up. “Immunity complex” isn’t an ingredient. Neither is “proprietary blend”, which means the maker has chosen not to tell you how much of each thing is inside." },
+      { h: "The amount, and what it’s an amount of" },
+      { p: "Check whether the number is for one capsule, one serving or the whole pack. Then check the unit. Enzymes are measured by what they do, so for those you want activity units as well as milligrams." },
+      { h: "The serving" },
+      { p: "If a serving is four capsules, a pack of sixty lasts fifteen days. Work out the cost per day before you compare prices." },
+      { q: "A short list isn’t always better. A clear one is." },
+      { h: "Everything else in there" },
+      { p: "Look for allergens first. Then look at what holds it together: sweeteners, colours, the capsule itself. Gelatin comes from animals, which matters to many people in India." },
+      { h: "Who it isn’t for" },
+      { p: "An active ingredient will be wrong for somebody. If a label warns nobody, it may be leaving something out." },
+      { h: "The plain legal words" },
+      { p: "In India a health supplement has to say “Health Supplement” and “Not for medicinal use”, and carry a warning not to exceed the recommended daily usage. It also needs the maker’s FSSAI licence number. If a pack promises to cure a disease, put it down." },
+      { p: "Our own back label still has gaps, and we’ve marked every one of them. We won’t sell a pack until they’re filled." },
+    ],
+    links: [
+      { by: "Food Safety and Standards Authority of India", title: "Health supplements: standards and regulations", where: "fssai.gov.in", url: "https://fssai.gov.in/cms/health-supplements.php" },
+      { by: "S.S. Rana & Co.", title: "Nutraceutical and protein powder label claims in India", where: "ssrana.in", url: "https://ssrana.in/articles/nutraceutical-and-protein-powder-label-claims-in-india-what-fssai-law-allows/" },
+    ],
+  },
   {
     slug: "what-is-an-fu",
     title: "What is an FU?",
     summary: "The unit on a nattokinase pack counts work, not weight.",
+    category: "Reading labels",
     minutes: 2,
     words: "fibrinolytic unit nattokinase milligram strength dose",
     product: "natto",
@@ -24,6 +85,7 @@ export const posts: Post[] = [
     slug: "holding-iron-is-not-giving-iron",
     title: "Holding iron is not giving iron",
     summary: "Lactoferrin has iron in its name. That doesn’t make it an iron supplement.",
+    category: "Ingredients",
     minutes: 2,
     words: "lactoferrin iron anaemia supplement deficiency",
     product: "lactoferrin",
@@ -42,6 +104,7 @@ export const posts: Post[] = [
     slug: "five-questions-for-any-study",
     title: "Five questions to ask any supplement study",
     summary: "You don’t need a science degree. You need about a minute.",
+    category: "Reading research",
     minutes: 3,
     words: "research evidence trial placebo read conflict",
     body: [

@@ -13,8 +13,7 @@ export function Statement() {
         <h2 id="statement" className="dx text-[clamp(3.5rem,13vw,12.4rem)]"><span className="block">Choose it like</span><span className="block">you’ll live with it.</span></h2>
         <div className="mt-[clamp(3.5rem,8vw,8rem)] grid gap-y-[clamp(2rem,3.4vw,3.25rem)] md:ml-[33.3%]">
           <Words className="say max-w-[24em]">Trends ask for thirty days of your attention. Your health deserves a longer look than that.</Words>
-          <Words className="say max-w-[24em]">You turn the pack over and read the small print. You ask who paid for the study. You would rather hear “we don’t know” than a promise.</Words>
-          <Words className="say max-w-[24em]">We work for that person. One main ingredient, a stated amount, and the evidence with its gaps left in. When the market moves on, our standards stay where they are.</Words>
+          <Words className="say max-w-[24em]">So turn the pack over. Ask who paid for the study. We would rather tell you “we don’t know” than make you a promise.</Words>
         </div>
         <div className="mt-[clamp(4rem,9vw,9rem)] flex flex-wrap items-end justify-between gap-x-10 gap-y-7 border-t border-ivory/25 pt-8">
           <p className="d1">Because you will.</p>

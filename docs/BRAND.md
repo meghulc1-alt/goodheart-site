@@ -32,10 +32,16 @@ Newsreader, light and close, for headlines. Instrument Sans for everything you r
 - The line draws itself once, then a slow light travels along it.
 - Cartons turn slowly, and further as you scroll. On a product page you can turn them by hand.
 - In the black statement, words lift out of the dark as you reach them.
+- On the home page the window light moves slowly across the packs.
+- Pictures in the two product stories open from the bottom edge as they arrive. Other pictures don’t move.
 - With "reduce motion" switched on, everything is still.
 
 ## Two levels of reading
 The home page gives the short version. Product tabs and the science pages hold the rest. Warnings are never inside a tab.
 
 ## Pictures
-No people, no stock. Packs, drawings and 3D ingredients.
+- Packs are lit by a window, with hard morning light and blind shadows. Every scene is built from the real pack artwork.
+- People appear in about one picture in ten, as hands only, in daylight or low light. Nobody smiles at the camera.
+- Never use models as customers, staff, doctors or scientists. Never use a laboratory photograph unless it is the laboratory that tests our products.
+- The same pack picture is never used twice for the same job. Home: the stack makes you want it, the open box explains it, the kitchen table is where it lives.
+- Sources and licences are in `lib/photos.ts` and `docs/PHOTOGRAPHY.md`.

@@ -57,6 +57,7 @@ export function BuyBox({ p, heading = false }: { p: Product; heading?: boolean }
   const facts: [string, React.ReactNode][] = [
     ["Main ingredient", p.ingredient],
     ["Strength", <FactText key="s" fact={p.strength} />],
+    ["Format", <FactText key="f" fact={p.format} />],
     ["Serving", <FactText key="v" fact={p.serving} />],
     ...(p.packs.length === 1 ? [["Pack", `${pack.label}, lasts ${pack.lasts}`] as [string, string]] : []),
     ["Delivery", "Free across India"],

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Days } from "@/components/days";
+import { People } from "@/components/people";
 import { LongLine } from "@/components/ui";
 import { site } from "@/lib/site.ts";
 
@@ -39,6 +40,7 @@ export default function About() {
           <h2 className="d2">We like slow things</h2>
           <div className="lead max-w-[32rem] space-y-5"><p>Trees. Savings accounts. Friends from school.</p><p>We’ll tell you the dose. We’ll tell you who shouldn’t take it. Some days we’ll tell you nothing is happening, because nothing is.</p></div>
         </div>
+        <People />
         <div className="mt-16 grid gap-x-10 gap-y-10 md:mt-24 md:grid-cols-3">
           {[
             ["Why we exist", "To lengthen the way people think about their health."],

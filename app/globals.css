@@ -80,12 +80,33 @@
   .acc summary::after { content: ""; flex: none; width: 0.95rem; height: 0.95rem; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat; }
   .acc[open] summary::after { background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; }
 
+  .ask details::details-content { block-size: 0; overflow: clip; transition: block-size 0.55s var(--ease-long), content-visibility 0.55s allow-discrete; }
+  .ask details[open]::details-content { block-size: auto; }
+  .ask { interpolate-size: allow-keywords; }
+
   .prose > * + * { margin-top: 1.2em; }
   .prose h2 { font-family: var(--font-serif); font-size: clamp(1.7rem, 2.3vw, 2.2rem); letter-spacing: -0.018em; line-height: 1.12; margin-top: 2.1em; }
   .prose ul { list-style: none; }
   .prose li { padding-left: 1.5rem; position: relative; }
   .prose li + li { margin-top: 0.55em; }
   .prose li::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 0.75rem; height: 1px; background: currentColor; }
+
+  /* An article. The opening line is set large, and one sentence is pulled out on the way. */
+  .article { font-size: 1.1875rem; line-height: 1.68; }
+  .article > * + * { margin-top: 1.2em; }
+  .article > p:first-child { font-family: var(--font-serif); font-weight: 360; font-size: clamp(1.6rem, 2.5vw, 2.4rem); line-height: 1.24; letter-spacing: -0.018em; margin-bottom: 1.1em; }
+  .article h2 { font-family: var(--font-serif); font-size: clamp(1.7rem, 2.3vw, 2.2rem); letter-spacing: -0.018em; line-height: 1.12; margin-top: 2em; }
+  .article .pull { font-family: var(--font-serif); font-weight: 340; font-size: clamp(2.1rem, 4.2vw, 4rem); line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; margin-block: 1.1em; }
+  @media (width >= 64rem) { .article .pull { margin-left: -38.5%; } }
+  .article li { padding-left: 1.5rem; position: relative; }
+  .article li + li { margin-top: 0.55em; }
+  .article li::before { content: ""; position: absolute; left: 0; top: 0.78em; width: 0.75rem; height: 1px; background: currentColor; }
+
+  /* Type as a cover: the shout on the front, seen through from the back. */
+  .type-cover { container-type: size; }
+  .type-cover span, .type-cover::before { position: absolute; font-family: var(--font-serif); white-space: nowrap; line-height: 1; }
+  .type-cover::before { content: "NEW!"; font-size: min(62cqh, 33cqw); font-weight: 500; letter-spacing: -0.05em; color: #e4e1db; left: 50%; top: 50%; transform: translate(-50%, -54%) scaleX(-1); }
+  .type-cover .front { font-size: 15cqh; font-weight: 360; letter-spacing: -0.03em; left: 7cqw; bottom: 8cqh; }
 
   .scroller { overflow-x: auto; scrollbar-width: none; }
   .scroller::-webkit-scrollbar { display: none; }
@@ -115,17 +136,41 @@ body:has([data-head="dark"]) .site-head:not([data-scrolled]) { background: trans
 /* Words come up out of the dark as you reach them. */
 @keyframes lift { from { opacity: 0.16; } to { opacity: 1; } }
 @keyframes settle { from { opacity: 0; translate: 0 2rem; } }
+@keyframes unveil { from { clip-path: inset(18% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes rest { from { scale: 1.12; } to { scale: 1; } }
 @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes wipe-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes drift { from { translate: 0 -4%; } to { translate: 0 4%; } }
 @supports (animation-timeline: view()) {
   .word { display: inline-block; white-space: pre; animation: lift linear both; animation-timeline: view(); animation-range: cover calc(10% + var(--k) * 0.9%) cover calc(24% + var(--k) * 0.9%); }
+  /* Pictures open from the bottom edge and come to rest. Used on the two product stories only. */
+  .unveil { animation: unveil linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+  .ease-in-place { animation: rest linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
   .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
   .scroll-draw { stroke-dasharray: 1; animation: draw linear both; animation-timeline: view(); animation-range: entry 20% cover 48%; }
   .scroll-wipe { animation: wipe linear both; animation-timeline: view(); animation-range: entry 15% contain 20%; }
   .scroll-wipe-down { animation: wipe-down linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
   .drift { scale: 1.09; animation: drift linear both; animation-timeline: view(); }
 }
+
+/* ---- The opening picture. The light moves on by a few minutes, then comes back. ---- */
+.hero-scene { position: relative; container-type: size; overflow: clip; height: min(112vw, 40rem); margin-top: 1.5rem; }
+@media (width >= 64rem) { .hero-scene { position: absolute; inset: 0; height: auto; margin: 0; } }
+.hero-set { --w: max(100cqw, 177.42cqh); position: absolute; right: 0; top: 0; width: var(--w); aspect-ratio: 2200 / 1240; }
+@media (width < 64rem) { .hero-set { --w: max(100cqw, 182cqh); right: auto; left: max(100cqw - var(--w), 50cqw - var(--w) * 0.738); } }
+@keyframes pass { 0%, 22% { opacity: 1; } 34%, 88% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes pass-mid { 0%, 22% { opacity: 1; } 46%, 55% { opacity: 1; } 67%, 88% { opacity: 0; } 100% { opacity: 1; } }
+.hero-light-0 { z-index: 3; animation: pass 27s ease-in-out 3s infinite; }
+.hero-light-1 { z-index: 2; animation: pass-mid 27s ease-in-out 3s infinite; }
+.hero-light-2 { z-index: 1; }
+.hero-spot { position: absolute; z-index: 5; }
+.hero-spot:focus-visible { outline: 2px solid var(--color-ink); }
+/* The room dims around the pack you point at. The hole is cut to the outline of the pack itself. */
+.hero-dim { position: absolute; inset: 0; z-index: 4; background: rgb(15 15 14 / 0.3); opacity: 0; transition: opacity 0.6s var(--ease-long); pointer-events: none; }
+.hero-spot:focus-visible + .hero-dim { opacity: 1; }
+@media (hover: hover) { .hero-spot:hover + .hero-dim { opacity: 1; } .hero-set:has(.hero-spot:hover) .hero-spot:not(:hover) .hero-tag { opacity: 0; } }
+.hero-tag { position: absolute; right: calc(100% + 1.1rem); bottom: 6%; width: max-content; text-align: right; color: var(--color-ink); transition: opacity 0.4s; }
+@media (width < 64rem) { .hero-tag { display: none; } }
 
 /* ---- The carton. A real box in CSS 3D, built from the flat pack artwork. ---- */
 .carton { --w: 70cqw; --h: 130.2cqw; --d: 32.2cqw; container-type: inline-size; aspect-ratio: 100 / 131; position: relative; width: 100%; user-select: none; }

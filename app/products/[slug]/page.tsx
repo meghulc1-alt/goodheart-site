@@ -10,11 +10,14 @@ import { BuyBox, Gallery, StickyBuy } from "@/components/product";
 import { Documents } from "@/components/standard";
 import { Tabs } from "@/components/tabs";
 import { Crumbs, Faqs, FactText } from "@/components/ui";
+import { scenes } from "@/lib/photos.ts";
 import { rupees } from "@/lib/cart.ts";
 import { fromPrice, getProduct, packImage, products, type Chapter, type Fact } from "@/lib/products/index.ts";
 import { getStudy } from "@/lib/science.ts";
 import { site } from "@/lib/site.ts";
 
+/** What is in the box, and the front of the label up close. Made from the real pack artwork. */
+const looks = { natto: [scenes.sachets, scenes.labelNatto], lactoferrin: [scenes.softgels, scenes.labelLacto] } as Record<string, { src: string; alt: string }[]>;
 const lines: Record<string, string> = { natto: "One enzyme, named for its breakfast", lactoferrin: "One protein, from ordinary milk" };
 
 type P = { params: Promise<{ slug: string }> };
@@ -60,17 +63,19 @@ export default async function ProductPage({ params }: P) {
       {/* The short version */}
       <section className="mt-[clamp(4rem,7vw,6.5rem)] bg-white">
         <div className="grid items-stretch lg:grid-cols-[1fr_1.1fr]">
-          <div className="relative aspect-[1/0.9] overflow-clip lg:aspect-auto lg:min-h-[44rem]"><Image src={packImage(p, "still")} alt="" fill quality={85} sizes="(min-width:64rem) 48vw, 100vw" className="object-cover object-[81%_50%]" /></div>
+          <div className="relative aspect-[1/0.9] overflow-clip lg:aspect-auto lg:min-h-[44rem]"><Image src={looks[p.slug]?.[0].src ?? packImage(p, "still")} alt={looks[p.slug]?.[0].alt ?? ""} fill quality={85} sizes="(min-width:64rem) 48vw, 100vw" className={`object-cover ${p.slug === "natto" ? "object-[22%_50%]" : "object-[62%_50%]"}`} /></div>
           <div className="self-center px-[clamp(1.25rem,5vw,5.5rem)] py-16">
             <h2 className="d2 max-w-[13ch]">{lines[p.slug] ?? p.summary}</h2>
             <dl className="rows mt-9">
               <Row k="What it is">{p.description[0]}</Row>
               <Row k="What you get">{p.description[1]}</Row>
               <Row k="Why we chose it">{p.why}</Row>
-              <Row k="What we can’t say">{p.evidence.open[0]}</Row>
+              <Row k="What studies show">{p.evidence.headline}</Row>
+              <Row k="What they don’t">{p.evidence.open[0]}</Row>
             </dl>
           </div>
         </div>
+        {looks[p.slug] && <figure className="relative"><div className="relative aspect-[3/2] overflow-clip lg:aspect-[2/1]"><Image src={looks[p.slug][1].src} alt={looks[p.slug][1].alt} fill quality={85} sizes="100vw" className="ease-in-place object-cover object-[50%_92%]" /></div><figcaption className="wrap note py-4">The front of the pack, up close. Pictures are computer-made from our pack design. The final {p.format.value?.toLowerCase()}s may look different.</figcaption></figure>}
       </section>
 
       {/* Use and safety stay open. Nobody should have to look for a warning. */}

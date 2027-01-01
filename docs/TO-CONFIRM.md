@@ -18,3 +18,8 @@ Each item shows as "Still to be confirmed", "Not published yet" or XXXXX on the 
 - "Why we chose it" on each product page. It is written from the rules on the approach page, not from your own notes.
 - Policies marked Draft, by a lawyer.
 - Strengths, ingredient category and pack wording, by a food-law adviser. See `docs/MARKETS.md`.
+
+## Added with the third design
+- What the sachet and softgel really look like. The pictures are plain stand-ins.
+- A real portrait for the About page. The frame is empty until there is one.
+- Two new Journal articles, "A breakfast tied in straw" and "Start with the back", need the same expert check as the others. The second describes Indian label rules.
