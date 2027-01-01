@@ -10,7 +10,7 @@ export const natto: Product = {
   source: "Fermented soybean",
   categories: ["heart-and-circulation"],
   contains: ["Soy", "Oats"],
-  colour: { name: "Long Red", ground: "#F0523A", line: "#C93C27", stage: "#C5CCB8" },
+  colour: { name: "Long Red", ground: "#F0523A", line: "#C93C27", stage: "#DAD8D3" },
   waves: 4,
   pack: {
     nameSize: 500,
@@ -89,13 +89,19 @@ export const natto: Product = {
     },
   ],
 
+  glance: {
+    what: "An enzyme",
+    from: "Fermented soybeans, a traditional breakfast in Japan",
+    studied: "Blood pressure and artery walls. Results are mixed.",
+    notFor: "Anyone on blood thinners or aspirin, unless their doctor agrees",
+  },
+  why: "It has been studied in people. Its strength is a number that means something, in FU. And we know who shouldn’t take it, so we can say so on the front. Those are three of our four rules. The fourth, a regulatory adviser’s review, comes before we sell.",
   science: [
     ["What it is", "An enzyme of 275 amino acids, made by the bacterium that turns soybeans into natto."],
     ["What it does", "In laboratory tests it cuts fibrin, the protein mesh that holds a blood clot together. That is called fibrinolytic activity."],
     ["What FU measures", "How fast an enzyme breaks down fibrin in a standard test. It counts work, not weight."],
     ["Lab or people?", "Cutting fibrin in a dish is not proof of a benefit in a person. Trials in people are fewer, and their results are mixed."],
   ],
-  figure: "fu-field",
   chapters: [
     {
       id: "what-is-natto",
@@ -116,6 +122,15 @@ export const natto: Product = {
         "It is an enzyme, which means it does a job on other molecules. In the laboratory, it cuts fibrin, the mesh of protein that holds a blood clot together.",
       ],
       sources: ["chen-2022"],
+    },
+    {
+      id: "what-is-fibrin",
+      nav: "Fibrin",
+      title: "The mesh that holds a clot",
+      body: [
+        "Fibrin is a protein your body makes when you bleed. Its threads knit into a mesh that holds a clot in place while the wound heals.",
+        "When the clot has done its work, your body clears the mesh with an enzyme of its own, called plasmin. Nattokinase comes from a different source, and in laboratory tests it cuts the same mesh.",
+      ],
     },
     {
       id: "understanding-fu",

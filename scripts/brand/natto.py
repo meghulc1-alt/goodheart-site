@@ -12,7 +12,7 @@ s.render.engine = "CYCLES"; s.cycles.samples = SAMPLES; s.cycles.use_denoising =
 s.view_settings.view_transform = "Standard"
 lin = lambda h: [(c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4) for c in (int(h[i:i+2], 16) / 255 for i in (1, 3, 5))] + [1]
 w = bpy.data.worlds.new("w"); s.world = w; w.use_nodes = True
-w.node_tree.nodes["Background"].inputs[0].default_value = lin("#17352B"); w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+w.node_tree.nodes["Background"].inputs[0].default_value = lin("#0F0F0E"); w.node_tree.nodes["Background"].inputs[1].default_value = 1.0
 
 def mat(name, col, rough, sss=0, coat=0, trans=0):
     m = bpy.data.materials.new(name); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]
@@ -69,7 +69,7 @@ for group in (low, high):  # short strands between neighbours
 def light(loc, size, power, col):
     d = bpy.data.lights.new("a", "AREA"); d.size = size; d.energy = power; d.color = lin(col)[:3]
     o = bpy.data.objects.new("a", d); bpy.context.collection.objects.link(o); o.location = loc; o.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
-light((-5, -4, 4), 2.2, 620, "#FFE9CF"); light((5, 3, 2), 2.5, 620, "#FFD9A8"); light((2, -7, -1), 5, 130, "#DCE8DF")
+light((-5, -4, 4), 2.2, 620, "#FFE9CF"); light((5, 3, 2), 2.5, 620, "#FFD9A8"); light((2, -7, -1), 5, 130, "#F1EEE8")
 c = bpy.data.cameras.new("c"); c.lens = 57; o = bpy.data.objects.new("c", c); bpy.context.collection.objects.link(o)
 o.location = (.3, -13.2, .3); o.rotation_euler = (Vector((.3, 0, .05)) - o.location).to_track_quat("-Z", "Y").to_euler(); s.camera = o
 c.dof.use_dof = True; c.dof.focus_distance = 12.7; c.dof.aperture_fstop = .6

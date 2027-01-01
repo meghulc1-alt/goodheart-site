@@ -2,8 +2,8 @@
 // Two inks: the product colour and Ink. One unit here is 0.1 mm on a 100 x 186 x 46 mm working carton.
 import { SYMBOL, SYMBOL_VIEWBOX, WORDMARK, WORDMARK_VIEWBOX } from "../../lib/logo.ts";
 
-const NIGHT = "#13231D";
-const SALT = "#F5F1E7";
+const NIGHT = "#121211";
+const SALT = "#F8F6F1";
 export const SIZE = { front: [1000, 1860], back: [1000, 1860], side: [460, 1860], info: [460, 1860], top: [1000, 460] };
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");

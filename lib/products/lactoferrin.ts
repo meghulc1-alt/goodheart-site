@@ -10,7 +10,7 @@ export const lactoferrin: Product = {
   source: "Cow’s milk",
   categories: ["iron-and-nutrient-balance"],
   contains: ["Milk"],
-  colour: { name: "Amber", ground: "#EDA65A", line: "#C98437", stage: "#E7E2D4" },
+  colour: { name: "Amber", ground: "#EDA65A", line: "#C98437", stage: "#E9E6E0" },
   waves: 2.8,
   pack: {
     nameSize: 270,
@@ -67,13 +67,19 @@ export const lactoferrin: Product = {
     },
   ],
 
+  glance: {
+    what: "A protein",
+    from: "Cow’s milk",
+    studied: "Infections and inflammation. In adults, pooled trials found no difference in infections.",
+    notFor: "Anyone with a milk protein allergy",
+  },
+  why: "It has been studied in people. We can say exactly how much is in each softgel. And we know who shouldn’t take it, so we can say so on the front. Those are three of our four rules. The fourth, a regulatory adviser’s review, comes before we sell.",
   science: [
     ["What it is", "A protein found in milk, tears and saliva. Ours comes from cow’s milk."],
     ["How it holds iron", "It folds into two lobes. Each lobe has a cleft that closes around one iron atom."],
     ["What it does", "In the body it is one of several proteins that bind iron. It belongs to the same family as transferrin, which carries iron in blood."],
     ["Is it iron?", "No. It is not an iron supplement, and it should not be taken to treat low iron."],
   ],
-  figure: "two-lobes",
   chapters: [
     {
       id: "what-is-lactoferrin",

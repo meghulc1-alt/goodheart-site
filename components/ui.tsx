@@ -27,15 +27,15 @@ export function Price({ p }: { p: Product }) {
   return <>{p.packs.length > 1 && "From "}{rupees(fromPrice(p))}</>;
 }
 
-/** Opening block for the inner pages. The line runs in flat and leaves in longer and longer arcs. */
+/** Opening block for the inner pages. The line runs in from the title and leaves in longer and longer arcs. */
 export function PageHead({ title, lead }: { title: ReactNode; lead?: ReactNode }) {
   return (
     <div className="relative overflow-clip">
-      <div className="wrap pt-14 md:pt-24">
+      <div className="absolute right-0 bottom-9 w-[46%] overflow-clip max-lg:hidden"><LongLine className="h-[9.5rem]" /></div>
+      <div className="wrap relative pt-12 pb-12 md:pt-20 md:pb-16">
         <h1 className="d1 max-w-[15ch]"><span className="rise"><span>{title}</span></span></h1>
-        {lead && <p className="lead mt-7 max-w-[36rem]">{lead}</p>}
+        {lead && <p className="lead mt-6 max-w-[34rem]">{lead}</p>}
       </div>
-      <LongLine className="mt-10 mb-12 h-[4.6rem] md:mt-4 md:mb-16 md:h-[9.5rem]" />
     </div>
   );
 }
@@ -68,7 +68,7 @@ export function LongLine({ className = "" }: { className?: string }) {
   const d = `M-4000 90H520${arcs(520, 90, 34, 3)}H6000`;
   return (
     <svg viewBox="0 0 1000 150" preserveAspectRatio="xMaxYMid meet" className={`block w-full overflow-visible ${className}`} fill="none" stroke="currentColor" aria-hidden="true">
-      <path d={d} vectorEffect="non-scaling-stroke" strokeWidth="1.25" opacity="0.5" />
+      <path d={d} vectorEffect="non-scaling-stroke" strokeWidth="1.25" opacity="0.38" />
       <path d={`M520 90${arcs(520, 90, 34, 3)}`} pathLength={1} className="line-light" vectorEffect="non-scaling-stroke" strokeWidth="2" />
     </svg>
   );

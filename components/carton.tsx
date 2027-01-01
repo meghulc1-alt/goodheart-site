@@ -116,7 +116,7 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
         <div ref={floor} className="carton-floor" style={{ transform: floorAt(turn) }}><b className="far" /><b className="near" /></div>
         <div ref={box} className="carton-box" style={{ transform: boxAt(turn) }}>
           {FACES.map((f) => (
-            <i key={f} className={`face-${f}`} style={{ background: f === "side" ? "#13231D" : p.colour.ground, ...(f === "top" ? { "--shade": 0 } : { "--shade": shade(turn, FACING[f]).toFixed(3) }) } as React.CSSProperties}>
+            <i key={f} className={`face-${f}`} style={{ background: f === "side" ? "#121211" : p.colour.ground, ...(f === "top" ? { "--shade": 0 } : { "--shade": shade(turn, FACING[f]).toFixed(3) }) } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src(f)} alt="" width={f === "side" || f === "info" ? 460 : 1000} height={f === "top" ? 460 : 1860} draggable={false} decoding="async" loading={priority && (f === "front" || f === "side") ? "eager" : "lazy"} fetchPriority={priority && f === "front" ? "high" : undefined} />
             </i>

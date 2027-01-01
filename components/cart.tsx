@@ -110,7 +110,7 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
     <ul className="divide-y divide-ink/15">
       {lines.map(({ key, product: p, pack, flavour, qty, totalPaise }) => (
         <li key={key} className="flex gap-5 py-6">
-          <Link href={`/products/${p.slug}`} tabIndex={-1} aria-hidden="true" className={`relative shrink-0 self-start overflow-hidden ${compact ? "h-32 w-[6.4rem]" : "h-40 w-32 md:h-56 md:w-44"}`} style={{ background: p.colour.ground }}>
+          <Link href={`/products/${p.slug}`} tabIndex={-1} aria-hidden="true" className={`relative shrink-0 self-start overflow-hidden ${compact ? "h-32 w-[6.4rem]" : "h-40 w-32 md:h-56 md:w-44"}`} style={{ background: p.colour.stage }}>
             <Image src={packImage(p, "front")} alt="" fill sizes="180px" className="object-contain p-[8%]" />
           </Link>
           <div className="flex min-w-0 flex-1 flex-col">

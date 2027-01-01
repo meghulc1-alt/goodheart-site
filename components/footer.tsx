@@ -14,7 +14,7 @@ const groups: [string, [string, string][]][] = [
 export function Footer() {
   const c = site.company;
   return (
-    <footer className="bg-ink text-ivory">
+    <footer id="footer" className="bg-black text-ivory">
       <div className="wrap pt-16 pb-10 md:pt-20">
         <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr]">
           <div>

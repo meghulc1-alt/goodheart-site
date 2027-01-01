@@ -25,10 +25,10 @@ function Dish({ work, name }: { work: number; name: string }) {
     <figure>
       <svg viewBox="-2 -2 364 364" className="w-full" role="img" aria-label={`${name}: about ${Math.round(work * 100)} percent of its possible clearing`}>
         <clipPath id={id}><circle cx="180" cy="180" r="179" /></clipPath>
-        <g clipPath={`url(#${id})`} stroke="var(--color-moss)" strokeWidth="1.5">
+        <g clipPath={`url(#${id})`} stroke="var(--color-graphite)" strokeWidth="1.5">
           {lines.map(([x1, y1, x2, y2], i) => Math.hypot((x1 + x2) / 2 - 180, (y1 + y2) / 2 - 180) < 12 + work * 150 ? null : <path key={i} d={`M${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}`} />)}
         </g>
-        <circle cx="180" cy="180" r="179" fill="none" stroke="var(--color-moss)" strokeWidth="1.5" />
+        <circle cx="180" cy="180" r="179" fill="none" stroke="var(--color-graphite)" strokeWidth="1.5" />
       </svg>
       <figcaption className="small mt-4">{name}</figcaption>
     </figure>
@@ -54,7 +54,7 @@ function Lobe({ cx, cy, face, iron }: { cx: number; cy: number; face: number; ir
   return (
     <g transform={`translate(${cx} ${cy})`}>
       {[0, 1, 2].map((i) => (
-        <circle key={i} className="lobe" r={62 + i * 42} fill="none" stroke="var(--color-moss)" strokeWidth="2" pathLength={360} style={{ strokeDasharray: `${360 - gap + i * 8} ${gap - i * 8}`, transform: `rotate(${face + gap / 2}deg)` }} />
+        <circle key={i} className="lobe" r={62 + i * 42} fill="none" stroke="var(--color-graphite)" strokeWidth="2" pathLength={360} style={{ strokeDasharray: `${360 - gap + i * 8} ${gap - i * 8}`, transform: `rotate(${face + gap / 2}deg)` }} />
       ))}
       <circle className="iron" r="15" fill="var(--color-ink)" style={{ transform: iron ? "translate(0px,0px)" : `translate(${f(Math.cos(a) * 232)}px, ${f(Math.sin(a) * 232)}px)` }} />
     </g>
@@ -67,7 +67,7 @@ function TwoLobes() {
   return (
     <div>
       <svg viewBox="0 0 860 620" className="w-full" role="img" aria-label={iron ? "Both lobes closed, each around one iron atom" : "Both lobes open, with two iron atoms outside"}>
-        <path d="M352 290L508 342" stroke="var(--color-moss)" strokeWidth="2" />
+        <path d="M352 290L508 342" stroke="var(--color-graphite)" strokeWidth="2" />
         <Lobe cx={210} cy={262} face={-58} iron={iron} />
         <Lobe cx={650} cy={370} face={122} iron={iron} />
       </svg>
@@ -89,7 +89,7 @@ function MilkBars() {
           <div key={r.name}>
             <div className="flex items-baseline justify-between"><span>{r.name}</span><span>{r.text}</span></div>
             <div className="mt-3 flex h-5 bg-ink/10">
-              <div className="bg-moss" style={{ width: `${r.from * 20}%` }} /><div className="bg-moss/40" style={{ width: `${(r.to - r.from) * 20}%` }} />
+              <div className="bg-graphite" style={{ width: `${r.from * 20}%` }} /><div className="bg-graphite/40" style={{ width: `${(r.to - r.from) * 20}%` }} />
             </div>
           </div>
         ))}
@@ -102,7 +102,7 @@ function MilkBars() {
 function Threads() {
   return (
     <figure>
-      <div className="relative aspect-[4/4.6] overflow-clip bg-forest"><Image src="/ingredients/natto.webp" alt="Two clumps of fermented soybeans pulled apart, with fine threads stretched between them" fill quality={85} sizes="(min-width: 64rem) 38rem, 90vw" className="object-cover" /></div>
+      <div className="relative aspect-[4/4.6] overflow-clip bg-black"><Image src="/ingredients/natto.webp" alt="Two clumps of fermented soybeans pulled apart, with fine threads stretched between them" fill quality={85} sizes="(min-width: 64rem) 38rem, 90vw" className="object-cover" /></div>
       <figcaption className="note mt-3">Fermented soybeans and their threads. A computer-made picture.</figcaption>
     </figure>
   );
@@ -111,7 +111,7 @@ function Threads() {
 function Beads() {
   return (
     <figure>
-      <div className="bg-straw"><Chain className="aspect-[1/0.86]" /></div>
+      <div className="bg-mist"><Chain className="aspect-[1/0.86]" /></div>
       <figcaption className="note mt-3">689 beads, one for each amino acid. The fold is our own drawing, not a measured structure. Drag it to turn it.</figcaption>
     </figure>
   );

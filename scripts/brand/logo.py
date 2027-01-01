@@ -10,7 +10,7 @@ import os
 import subprocess
 
 f = lambda n: ("%.2f" % n).rstrip("0").rstrip(".")
-INK, IVORY, FOREST, RED = "#13231D", "#F5F1E7", "#17352B", "#F0523A"
+INK, IVORY = "#121211", "#F8F6F1"
 
 
 def rounded(pts, r):
@@ -92,11 +92,11 @@ def tile(size, bg, c, radius=0, share=0.66, extra=0):
     return f'<rect width="{size}" height="{size}" rx="{radius}" fill="{bg}"/>' + symbol_at((size - w) / 2, (size - h) / 2, w, c, extra)
 
 
-svg(f"{B}/longwave-avatar-forest.svg", 1000, 1000, tile(1000, FOREST, IVORY))
+svg(f"{B}/longwave-avatar-ink.svg", 1000, 1000, tile(1000, INK, IVORY))
 svg(f"{B}/longwave-avatar-ivory.svg", 1000, 1000, tile(1000, IVORY, INK))
-svg("app/icon.svg", 64, 64, tile(64, FOREST, IVORY, 14, 0.84, 3.4))
+svg("app/icon.svg", 64, 64, tile(64, INK, IVORY, 14, 0.84, 3.4))
 chrome = os.environ.get("CHROME", "google-chrome")
-for src, out, size in ((f"{B}/longwave-avatar-forest.svg", f"{B}/longwave-avatar-forest.png", 1000), (f"{B}/longwave-avatar-ivory.svg", f"{B}/longwave-avatar-ivory.png", 1000), (f"{B}/longwave-avatar-forest.svg", "app/apple-icon.png", 180)):
+for src, out, size in ((f"{B}/longwave-avatar-ink.svg", f"{B}/longwave-avatar-ink.png", 1000), (f"{B}/longwave-avatar-ivory.svg", f"{B}/longwave-avatar-ivory.png", 1000), (f"{B}/longwave-avatar-ink.svg", "app/apple-icon.png", 180)):
     page = f"/tmp/lw-{size}.html"
     open(page, "w").write(f'<style>*{{margin:0}}svg{{display:block;width:{size}px;height:{size}px}}</style>' + open(src).read())
     subprocess.run([chrome, "--headless=new", "--no-sandbox", "--hide-scrollbars", f"--window-size={size},{size}", f"--screenshot={os.path.abspath(out)}", f"file://{page}"], stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL, timeout=60)

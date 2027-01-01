@@ -145,7 +145,7 @@ export function Checkout({ live }: { live: boolean }) {
       });
       const rz = new (window as unknown as { Razorpay: Razorpay }).Razorpay({
         key: data.keyId, order_id: data.orderId, amount: data.amount, currency: "INR", name: site.name, description: data.ref,
-        prefill: { name: c.name, email: c.email, contact: fullPhone(c).replace(" ", "") }, theme: { color: "#17352B" },
+        prefill: { name: c.name, email: c.email, contact: fullPhone(c).replace(" ", "") }, theme: { color: "#121211" },
         modal: { ondismiss: () => setBusy(false) },
         handler: async (r: unknown) => {
           const v = await fetch("/api/checkout/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(r) });

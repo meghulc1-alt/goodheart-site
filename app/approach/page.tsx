@@ -40,7 +40,7 @@ export default function Philosophy() {
 
       <section className="band">
         <div className="wrap grid items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-[clamp(4rem,9vw,9rem)]">
-          <div><div className="grid aspect-square place-items-center overflow-clip bg-forest pt-[6%]"><div className="w-[88%]"><Arch /></div></div><p className="note mt-3">Pack design concepts</p></div>
+          <div><div className="grid aspect-square place-items-center overflow-clip bg-black pt-[6%]"><div className="w-[88%]"><Arch dark /></div></div><p className="note mt-3">Pack design concepts</p></div>
           <div><h2 className="d2 max-w-[10ch]">A pack you can argue with</h2><dl className="mt-12 space-y-9">{pack.map(([t, b]) => <div key={t}><dt className="q">{t}</dt><dd className="mt-2 max-w-[28rem] text-ink/75">{b}</dd></div>)}</dl></div>
         </div>
       </section>

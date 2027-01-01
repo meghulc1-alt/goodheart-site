@@ -19,6 +19,7 @@ npm run build
 | Countries, address formats, what is live | `lib/regions.ts` |
 | What to check before selling in a country | `docs/MARKETS.md` |
 | The identity: logo, colour, type, motion | `docs/BRAND.md`, `public/brand/` |
+| What is still to be confirmed | `docs/TO-CONFIRM.md` |
 | Pictures and where they come from | `docs/PHOTOGRAPHY.md` |
 | Journal articles | `lib/journal.ts` |
 | Logo paths, generated | `lib/logo.ts`, `scripts/brand/logo.py` |

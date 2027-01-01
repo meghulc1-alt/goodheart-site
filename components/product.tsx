@@ -17,12 +17,11 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
       <Link href={`/products/${p.slug}`} className="block" aria-label={`View ${p.fullName}`}>
         <Stage slug={p.slug} className="aspect-[4/4.7]"><div className="absolute bottom-[13.5%] left-1/2 w-[62%] -translate-x-1/2"><Carton p={p} turn={-35} sway={3} scroll={34} hover={-24} priority={priority} /></div></Stage>
       </Link>
-      <div className="mt-7 flex items-baseline justify-between gap-6"><h3 className="d2 text-[clamp(2rem,3.1vw,3rem)]"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><span className="note shrink-0">{p.code}</span></div>
-      <p className="lead mt-3 max-w-[27rem] md:min-h-[2lh]">{p.summary}</p>
-      <dl className="rows mt-7">
-        {([["Main ingredient", p.ingredient], ["Strength", <FactText key="s" fact={p.strength} />], ["Comes as", p.packs.map((x) => x.label.replace(/ .*/, "")).join(", ").replace(/, (\d+)$/, " or $1") + " " + p.packs[0].label.replace(/^\d+ /, "")], ["Price", <Price key="p" p={p} />]] as [string, React.ReactNode][]).map(([k, v]) => <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 py-3"><dt className="text-ink/75">{k}</dt><dd>{v}</dd></div>)}
-      </dl>
-      <p className="note mt-5 mb-7 max-w-[32rem]"><strong className="font-medium">Read first.</strong> {p.readFirst}</p>
+      <div className="mt-6 flex items-baseline justify-between gap-6"><h3 className="d2 text-[clamp(2rem,3.1vw,3rem)]"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><span className="note shrink-0">{p.code}</span></div>
+      <p className="lead mt-2 max-w-[27rem] md:min-h-[2lh]">{p.summary}</p>
+      <p className="mt-3 font-medium">{p.ingredient}, <FactText fact={p.strength} /></p>
+      <p className="small mt-3 max-w-[32rem] md:min-h-[3lh]"><strong className="font-medium">Read first.</strong> {p.readFirst}</p>
+      <p className="d3 mt-5 mb-5"><Price p={p} /></p>
       <div className="mt-auto flex flex-wrap gap-3"><Link href={`/products/${p.slug}`} className="btn btn-ink" aria-label={`Explore product: ${p.fullName}`}>Explore product</Link><AddToCart slug={p.slug} name={p.fullName} options={hasOptions(p)} quiet /></div>
     </article>
   );
@@ -33,7 +32,7 @@ const VIEWS: [string, number][] = [["Front", -24], ["Side", -72], ["Back", -180]
 export function Gallery({ p }: { p: Product }) {
   const [at, setAt] = useState(0);
   return (
-    <div>
+    <div className="lg:sticky lg:top-24 lg:self-start">
       <Stage slug={p.slug} className="aspect-[1/1.12] lg:aspect-auto lg:h-[min(calc(100svh-10rem),54rem)] lg:min-h-[36rem]">
         <div className="absolute bottom-[10.5%] left-1/2 w-[74%] -translate-x-1/2 lg:w-[min(66%,calc((min(100svh-10rem,54rem))*0.6))]"><Carton p={p} turn={VIEWS[at][1]} sway={at === 0 ? 5 : 0} drag priority label={`${p.fullName} carton, ${VIEWS[at][0].toLowerCase()} view. Pack design concept.`} /></div>
       </Stage>
@@ -68,7 +67,7 @@ export function BuyBox({ p, heading = false }: { p: Product; heading?: boolean }
       <dl className="rows">
         {facts.map(([k, v]) => <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 py-3.5"><dt className="text-ink/75">{k}</dt><dd className="text-right">{v}</dd></div>)}
       </dl>
-      <p className="small mt-5 border-l-2 border-alert pl-4"><strong className="font-medium">Read first.</strong> {p.readFirst} <a href="#safety" className="link">Full safety notes</a></p>
+      <p className="small mt-5 border-y border-ink py-4"><strong className="font-medium">Read first.</strong> {p.readFirst} <a href="#safety" className="link">Full safety notes</a></p>
       {p.flavours.length > 0 && (
         <fieldset className="mt-8">
           <legend className="font-medium">Flavour</legend>
@@ -103,7 +102,7 @@ export function StickyBuy({ p }: { p: Product }) {
   const mark = useRef<HTMLDivElement>(null);
   useEffect(() => {
     setBody(document.body);
-    const end = document.getElementById("buy");
+    const end = document.getElementById("footer");
     const check = () => {
       const past = (mark.current?.getBoundingClientRect().top ?? 1) < 0;
       const r = end?.getBoundingClientRect();
@@ -165,8 +164,9 @@ export function ShopGrid() {
 
   return (
     <>
-      <div className="wrap pb-14">
-        <div className="grid grid-cols-2 items-end gap-x-5 gap-y-5 border-t border-ink/15 pt-8 md:grid-cols-[1.4fr_1fr_1.3fr_1fr]">
+      <div className="wrap pb-5">
+        <details className="acc border-y border-ink/15" open={filtered || sort !== "code" || undefined}><summary className="!py-4 font-medium">Filter and sort</summary>
+        <div className="grid grid-cols-2 items-end gap-x-5 gap-y-5 pt-2 pb-7 md:grid-cols-[1.4fr_1fr_1.3fr_1fr]">
           <label className="small">Category
             <select className={`${pick} mt-1`} value={cat} onChange={(e) => change({ cat: e.target.value })}>
               <option value="">All categories</option>
@@ -196,14 +196,14 @@ export function ShopGrid() {
               <option value="price">Price, low to high</option>
             </select>
           </label>
-        </div>
-        <div className="mt-5 flex min-h-11 items-center gap-6">
+        </div></details>
+        <div className="mt-3 flex min-h-11 items-center gap-6">
           <p role="status">{list.length} {list.length === 1 ? "product" : "products"}</p>
           {filtered && <button type="button" className="link min-h-11" onClick={() => change({ cat: "", type: "", avoid: [] })}>Clear filters</button>}
         </div>
       </div>
       {list.length ? (
-        <div className="wrap grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-20 pb-36 md:grid-cols-2">{list.map((p, i) => <ProductCard key={p.slug} p={p} priority={i < 2} />)}</div>
+        <div className="wrap grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-16 pb-20 md:grid-cols-2">{list.map((p, i) => <ProductCard key={p.slug} p={p} priority={i < 2} />)}</div>
       ) : (
         <div className="wrap pb-24"><p className="d3 max-w-[20ch]">No products match those filters.</p><button type="button" className="btn btn-ink mt-7" onClick={() => change({ cat: "", type: "", avoid: [] })}>Clear filters</button></div>
       )}

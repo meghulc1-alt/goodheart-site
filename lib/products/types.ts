@@ -72,9 +72,12 @@ export type Product = {
   warnings: string[];
   safetyQuestions: SafetyQuestion[];
 
-  /** Three short answers for the home page. */
+  /** The short version, used side by side on the home page and in the shop. */
+  glance: { what: string; from: string; studied: string; notFor: string };
+  /** The simple explanation, before the detailed chapters. */
   science: [string, string][];
-  figure: FigureId;
+  /** Why Longwave picked it, measured against the rules on the approach page. */
+  why: string;
   chapters: Chapter[];
   evidence: {
     headline: string;

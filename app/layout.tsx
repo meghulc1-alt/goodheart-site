@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   robots: site.preview ? { index: false, follow: false } : undefined,
 };
-export const viewport: Viewport = { themeColor: "#17352B" };
+export const viewport: Viewport = { themeColor: "#F8F6F1" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

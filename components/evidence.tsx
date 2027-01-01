@@ -18,7 +18,7 @@ export function KnownList({ evidence }: { evidence: Product["evidence"] }) {
 
 /** Four steps, filled up to the grade of the study. */
 export function Grade({ weight }: { weight: Study["weight"] }) {
-  return <span className="flex gap-1" aria-hidden="true">{[1, 2, 3, 4].map((n) => <span key={n} className={`h-1 w-6 ${n <= weight ? "bg-moss" : "bg-ink/15"}`} />)}</span>;
+  return <span className="flex gap-1" aria-hidden="true">{[1, 2, 3, 4].map((n) => <span key={n} className={`h-1 w-6 ${n <= weight ? "bg-graphite" : "bg-ink/15"}`} />)}</span>;
 }
 
 export function StudyList({ ids }: { ids: string[] }) {

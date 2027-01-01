@@ -49,7 +49,7 @@ export function Chain({ className = "" }: { className?: string }) {
     const c = ref.current!, g = c.getContext("2d")!, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const beads = chain();
     const tones = [["#F4C27F", "#DF9546", "#8A521C"], ["#F8CF93", "#E9A357", "#9C6025"], ["#FFE0B0", "#F0B068", "#AE6E2E"]].map(([a, b, d]) => bead(64, a, b, d));
-    const iron = bead(128, "#5D8272", "#1F4537", "#0B1D16");
+    const iron = bead(128, "#7A7873", "#2A2927", "#0A0A09");
     const order = Array.from({ length: beads.length + 2 }, (_, i) => i), depth = new Float32Array(order.length), xs = new Float32Array(order.length), ys = new Float32Array(order.length);
     let w = 0, h = 0, turn = still ? 0.35 : 0, speed = 0, frame = 0, last = 0, hold: number | null = null, dirty = true;
     const size = new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio); w = c.width = Math.round(c.clientWidth * d); h = c.height = Math.round(c.clientHeight * d); dirty = true; });
