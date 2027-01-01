@@ -202,12 +202,10 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
 /* ---- The homepage in motion. Three moves and no others: things travel to their next place, dark rooms open, headlines rise. ---- */
 @keyframes up { from { clip-path: inset(0 -10% 100% -10%); translate: 0 0.55em; } to { clip-path: inset(-20% -10% -25% -10%); translate: 0 0; } }
 @keyframes part { from { clip-path: inset(0 clamp(1.25rem, 7vw, 7rem)); } to { clip-path: inset(0); } }
-@keyframes aperture { from { clip-path: inset(16% 21%); } to { clip-path: inset(0); } }
 @keyframes ease-back { from { scale: 1.07; } to { scale: 1; } }
 @supports (animation-timeline: view()) {
   .up { animation: up linear both; animation-timeline: view(); animation-range: entry 10% cover 27%; }
   .part { animation: part linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-  .aperture { animation: aperture linear both; animation-timeline: view(); animation-range: entry 5% cover 44%; }
   .closing img { animation: ease-back linear both; animation-timeline: view(); animation-range: entry 0% contain 60%; transform-origin: 70% 60%; }
   /* On a phone the packs part as you leave them. */
   @media (width < 64rem) and (prefers-reduced-motion: no-preference) {
@@ -250,6 +248,47 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
   }
 }
 
+/* ---- From Natto to Lactoferrin. Plain and in order first, then the scene for anyone who hasn't asked for less motion. ---- */
+.chapter-stage { background: #f6f1e9; color: var(--color-ink); display: flex; flex-direction: column; }
+.chapter-dusk, .chapter-veil { display: none; }
+.chapter-end { position: absolute; top: 0; }
+.chapter-title { padding-block: clamp(4rem, 9vw, 9rem); }
+.chapter-over { font-weight: 500; font-size: clamp(0.72rem, 1vw, 0.95rem); letter-spacing: 0.2em; }
+.chapter-name { font-family: var(--font-serif); font-optical-sizing: auto; font-weight: 300; font-size: clamp(2.9rem, 8.1vw, 9.4rem); line-height: 1; letter-spacing: 0.005em; margin-top: clamp(1.1rem, 2.4vw, 2.4rem); white-space: nowrap; }
+.chapter-head { order: 3; padding-bottom: clamp(2rem, 4vw, 4rem); }
+.chapter-room { order: 4; position: relative; aspect-ratio: 16 / 9; background: #c3bdb6; overflow: clip; }
+.chapter-shot { position: absolute; inset: 0; }
+@media (width < 48rem) {
+  .chapter-name { font-size: 12.6vw; }
+  .chapter-name > span { display: block; }
+  .chapter-room { aspect-ratio: 4 / 3; } .chapter-shot :is(video, img) { object-position: 66% 50%; }
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .chapter { height: 340svh; margin-top: -1px; background: var(--color-black); }
+  .chapter-end { top: auto; bottom: 92svh; }
+  .chapter-stage { position: sticky; top: 0; height: 100lvh; display: block; background: var(--color-black); overflow: clip; contain: layout paint; }
+  .chapter-stage > * { position: absolute; inset: 0; }
+  .chapter-dusk { display: block; inset: auto; left: 50%; top: 50%; width: min(128vw, 104svh); aspect-ratio: 1; margin-left: calc(min(128vw, 104svh) / -2); margin-top: calc(min(128vw, 104svh) / -2 + 2.2rem); will-change: transform; mask-image: radial-gradient(closest-side, #000 34%, transparent 94%); mix-blend-mode: lighten; }
+  .chapter-room { aspect-ratio: auto; visibility: hidden; }
+  .chapter-shot { inset: 4.5rem 0 0; transform-origin: 66% 60%; will-change: transform; }
+  .chapter-shot video { object-position: 70% 50%; }
+  /* Starts where the header ends. Under it, Chrome draws the canvas out of place. */
+  .chapter-stage > .chapter-veil { inset: 4.5rem 0 0; }
+  .chapter-veil { display: block; width: 100%; height: calc(100% - 4.5rem); visibility: hidden; will-change: transform; }
+  .chapter-title { display: flex; align-items: center; padding-block: 4.5rem 0; }
+  .chapter-stage > .chapter-head { inset: 4.5rem 0 auto; padding-top: clamp(1.75rem, 7svh, 5.5rem); padding-bottom: 0; }
+  /* Words are lit, not faded: a soft edge of light passes over them, and later passes on. */
+  .chapter-head .dx { width: fit-content; padding: 0.12em 0.1em 0.14em 0; margin-top: -0.12em; }
+  .light { visibility: hidden; mask-image: linear-gradient(102deg, transparent calc(var(--out, 0%) - 38%), #000 var(--out, 0%), #000 calc(var(--in, 0%) - 38%), transparent var(--in, 0%)); }
+  @media (width < 64rem) and (orientation: portrait) {
+    .chapter { height: 300svh; }
+    .chapter-room { background: linear-gradient(#c4beb7 50%, #ece5db 82%); }
+    .chapter-shot { inset: auto 0 0; height: 54%; mask-image: linear-gradient(transparent, #000 22%); }
+    .chapter-shot video { object-position: 71% 50%; }
+  }
+}
+
+.closing { overflow: clip; }
 /* The close fades into the page at its edges, so the floor has no end. */
 .closing::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#050505, transparent 12%, transparent 88%, var(--color-black)), linear-gradient(90deg, #050505, transparent 14%, transparent 92%, #050505); pointer-events: none; }
 

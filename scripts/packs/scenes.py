@@ -1,7 +1,7 @@
 """Product pictures made from the real pack artwork. Blender, like render.py.
 
 Usage: python3 scripts/packs/scenes.py [--draft] [scene ...]
-Scenes: set sticks choice ring close macro gels film
+Scenes: set sticks choice ring dusk close macro gels film
 The products are the only thing in any picture. Sachet artwork is a design concept; the softgel's real look isn't confirmed.
 """
 import math, os, random, sys
@@ -160,6 +160,20 @@ def close():
     im = render(s, "close", (2400, 1350), 56).convert("RGB"); im.save(f"{OUT}/close.webp", quality=86, method=6)
 
 
+def dusk():
+    """Natto's last picture: the carton and two sachets, alone in the dark. The second file is the same picture out of focus."""
+    from PIL import ImageFilter
+    s = reset(); world(.05, "#AEB6CC"); fl = sweep("#0B0B0A", 9); b = fl.data.materials[0].node_tree.nodes["Principled BSDF"]; b.inputs["Roughness"].default_value = .42; b.inputs["Specular IOR Level"].default_value = .45
+    for l in list(fl.data.materials[0].node_tree.links):
+        if l.to_socket.name == "Normal": fl.data.materials[0].node_tree.links.remove(l)
+    o = carton(NATTO, turn=33); o.location = (0, .15, 0)
+    stick("cocoa", (-.62, -.78), -68, seed=3); stick("orange", (.42, -1.02), -82, seed=6)
+    softbox((-4.2, -2.4, 2.8), (0, 0, .8), 1.0, 3.0, 250, "#FFF3E6"); softbox((4.2, -1.4, 2.6), (.2, .1, .8), .7, 2.8, 120, "#F4F6FF"); softbox((.4, 3.4, 4.4), (0, 0, .9), 3.4, .6, 110)
+    camera((0, -8.2, 2.5), (0, 0, .66), 78)
+    im = render(s, "dusk", (1700, 1700), 56).convert("RGB"); im.save(f"{OUT}/dusk.webp", quality=86, method=6)
+    im.resize((340, 340)).filter(ImageFilter.GaussianBlur(5)).save(f"{OUT}/dusk-soft.webp", quality=82, method=6)
+
+
 def ring():
     """The Loop: ninety sachets, one for each morning, laid in a circle. The gap at the top is where the two tests go."""
     s = reset(); world(.62, "#F4F5F8"); softbox((-9, 7, 11), (0, 0, 0), 3.2, 6, 1500, "#FFF8F0"); softbox((9, -8, 12), (0, 0, 0), 9, 9, 420, "#F1F4FC"); floor()
@@ -245,6 +259,6 @@ def film():
         end.save(f"{OUT}/drop-end.webp", quality=88, method=6); end.save(f"{ROOT}/film/{FRAMES + 1:03d}.png"); base.save(f"{OUT}/drop-start.webp", quality=88, method=6)
 
 
-ALL = {"set": set_scene, "sticks": sticks, "close": close, "gels": gels, "macro": macro, "ring": ring, "choice": choice, "film": film}
+ALL = {"set": set_scene, "sticks": sticks, "close": close, "gels": gels, "macro": macro, "ring": ring, "dusk": dusk, "choice": choice, "film": film}
 for k in WANT or ALL:
     ALL[k]()

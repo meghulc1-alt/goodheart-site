@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { hasOptions, type Product } from "@/lib/products/index.ts";
 import { CONCEPT } from "@/lib/pictures.ts";
 import { AddToCart } from "./cart";
-import { Drop, OpenBox } from "./scenes";
+import { Chapter } from "./chapter";
+import { OpenBox } from "./scenes";
 import { Price } from "./ui";
 
 function Actions({ p }: { p: Product }) {
@@ -48,15 +49,11 @@ export function Flavours({ p }: { p: Product }) {
   );
 }
 
-/** Lactoferrin. One picture, the full width of the screen, and one number. */
+/** Lactoferrin. It opens as a chapter of its own, then one number. */
 export function LactoStory({ p }: { p: Product }) {
   return (
-    <section id="lactoferrin" aria-labelledby="lacto-t" className="overflow-clip bg-white">
-      <div className="wrap grid items-end gap-x-[clamp(2rem,5vw,5rem)] gap-y-7 pt-[clamp(4rem,8vw,8rem)] pb-[clamp(2.5rem,4vw,4rem)] lg:grid-cols-[1.5fr_1fr]">
-        <h2 id="lacto-t" className="dx up">{p.name}</h2>
-        <p className="lead max-w-[28rem] lg:pb-4">Your own body makes a version of this protein. Ours comes from cow’s milk, and it has one unusual habit: it holds on to iron, tightly.</p>
-      </div>
-      <Drop className="aperture aspect-[4/3] md:aspect-[1680/946]" />
+    <section aria-labelledby="lacto-t" className="bg-white">
+      <Chapter name={p.name} lead="Your own body makes a version of this protein. Ours comes from cow’s milk, and it has one unusual habit: it holds on to iron, tightly." />
       <div className="wrap grid gap-x-[clamp(2rem,5vw,5rem)] gap-y-10 pt-[clamp(2.5rem,4.5vw,4.5rem)] pb-[clamp(4rem,8vw,8rem)] md:grid-cols-[1.15fr_1fr] lg:grid-cols-[1.5fr_1fr_1fr]">
         <div className="md:row-span-2 lg:row-span-1"><p className="d0 up">1,000 mg</p><p className="lead mt-3">in one softgel, once a day.</p></div>
         <div className="space-y-6"><div><p className="font-medium">Read first</p><p className="mt-1">{p.readFirst}</p></div><div><p className="font-medium">Evidence</p><p className="mt-1">{p.evidence.headline}</p></div></div>
