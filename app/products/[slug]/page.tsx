@@ -157,8 +157,8 @@ function ChapterBlock({ c, ground, line, waves }: { c: Chapter; ground: string; 
   const sources = (c.sources ?? []).map(getStudy).filter((s) => !!s);
   return (
     <section id={c.id} className={`relative overflow-hidden ${night ? "text-salt" : ""}`} style={{ background: bg }}>
-      {!c.figure && <div className="absolute inset-y-0 right-0 w-full opacity-90 lg:w-1/2"><Wave waves={waves * 0.6} color={line} lines={24} swing={0.14} weight={2.5} /></div>}
-      <div className={`wrap band relative grid items-center gap-12 lg:gap-20 ${c.figure ? "lg:grid-cols-2" : ""}`}>
+      {!c.figure && <div className="absolute inset-x-0 bottom-0 h-56 lg:inset-y-0 lg:left-auto lg:h-auto lg:w-1/2"><Wave waves={waves * 0.6} color={line} lines={24} swing={0.14} weight={2.5} /></div>}
+      <div className={`wrap band relative grid items-center gap-12 lg:gap-20 ${c.figure ? "lg:grid-cols-2" : "max-lg:pb-72"}`}>
         <div className={c.figure ? "" : "max-w-[40rem] lg:py-10"}>
           <h2 className="d2 max-w-[11ch]">{c.title}</h2>
           <div className="mt-8 space-y-5">{c.body.map((b) => <p key={b} className="lead max-w-[34rem]">{b}</p>)}</div>
