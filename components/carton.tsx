@@ -12,14 +12,14 @@ const shade = (turn: number, facing: number) => {
   const a = (turn + facing) * rad;
   return Math.max(0, 0.34 * (1 - Math.max(0, -0.5 * Math.sin(a) + 0.87 * Math.cos(a)) * 1.04));
 };
-const boxAt = (turn: number) => `rotateX(${TILT}deg) rotateY(${turn.toFixed(2)}deg)`;
-const floorAt = (turn: number) => `rotateX(${TILT}deg) translateY(calc(var(--h) / 2)) rotateX(90deg) rotateZ(${(-turn).toFixed(2)}deg)`;
+const boxAt = (turn: number, tilt = TILT) => `rotateX(${tilt.toFixed(2)}deg) rotateY(${turn.toFixed(2)}deg)`;
+const floorAt = (turn: number, tilt = TILT) => `rotateX(${tilt.toFixed(2)}deg) translateY(calc(var(--h) / 2)) rotateX(90deg) rotateZ(${(-turn).toFixed(2)}deg)`;
 
 /**
  * A carton you can turn. It is a real box made from the flat pack artwork, so the label is never redrawn or bent.
  * `turn` is the resting angle in degrees. Negative shows the dark side panel, 180 the back.
  */
-export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hover = 0, intro = 0, priority = false, label, className = "", phase = 0 }: {
+export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hover = 0, intro = 0, priority = false, label, className = "", phase = 0, ride }: {
   p: Product;
   turn?: number;
   /** Slow movement either side of the resting angle, in degrees. */
@@ -35,6 +35,8 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
   label?: string;
   className?: string;
   phase?: number;
+  /** Follow the pinned opening of the homepage: where it ends up, and how much of the scroll it takes to get there. */
+  ride?: { turn: number; tilt: number; from: number; to: number };
 }) {
   const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -60,11 +62,14 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
     host?.addEventListener("pointerenter", enter);
     host?.addEventListener("pointerleave", leave);
     let live = true, frame = 0, last = 0, lean = 0, shown = NaN, clock = 0, age = 0;
-    const paint = (a: number) => {
-      if (Math.abs(a - shown) < 0.01 || !box.current || !floor.current) return;
+    const pin = ride ? el.closest<HTMLElement>("[data-opening]") : null;
+    let tilted = TILT;
+    const paint = (a: number, tilt = TILT) => {
+      if ((Math.abs(a - shown) < 0.01 && Math.abs(tilt - tilted) < 0.01) || !box.current || !floor.current) return;
       shown = a;
-      box.current.style.transform = boxAt(a);
-      floor.current.style.transform = floorAt(a);
+      tilted = tilt;
+      box.current.style.transform = boxAt(a, tilt);
+      floor.current.style.transform = floorAt(a, tilt);
       FACES.forEach((f, i) => f !== "top" && (box.current!.children[i] as HTMLElement).style.setProperty("--shade", shade(a, FACING[f]).toFixed(3)));
     };
     const tick = (t: number) => {
@@ -88,7 +93,10 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
           a += scroll * Math.max(-0.6, Math.min(0.6, (r.top + r.height / 2) / innerHeight - 0.5));
         }
       }
-      paint(a);
+      if (ride && pin && !calm && getComputedStyle(pin).getPropertyValue("--pinned")) {
+        const r = pin.getBoundingClientRect(), k = Math.max(0, Math.min(1, (-r.top / (r.height - innerHeight) - ride.from) / (ride.to - ride.from))), e = k * k * (3 - 2 * k);
+        paint(a + (ride.turn - a) * e, TILT + (ride.tilt - TILT) * e);
+      } else paint(a);
       frame = requestAnimationFrame(tick);
     };
     const seen = new IntersectionObserver(([e]) => {
@@ -98,7 +106,7 @@ export function Carton({ p, turn = -27, sway = 0, scroll = 0, drag = false, hove
     }, { rootMargin: "10%" });
     seen.observe(el);
     return () => { live = false; cancelAnimationFrame(frame); seen.disconnect(); host?.removeEventListener("pointerenter", enter); host?.removeEventListener("pointerleave", leave); };
-  }, [sway, scroll, hover, intro, drag, phase]);
+  }, [sway, scroll, hover, intro, drag, phase, ride?.turn, ride?.tilt, ride?.from, ride?.to]);
 
   const grab = drag ? {
     onPointerDown: (e: PointerEvent<HTMLDivElement>) => { e.currentTarget.setPointerCapture(e.pointerId); held.current = { x: e.clientX, from: own.current }; speed.current = 0; },

@@ -4,6 +4,9 @@
  */
 export const CONCEPT = "Sachet design concept, computer-made.";
 
+/** The carton with the chosen flavour beside it. */
+export const choice = (flavour: string) => `/product/choice-${flavour}.webp`;
+
 /** The open box. Each layer is cut out, with where it sits in the picture, in percent: left, top, width, then width over height. */
 export const set: { src: string; at: [number, number, number, number] }[] = [
   { src: "/product/set-0.webp", at: [15.95, 3.654, 84.05, 1.7584] },

@@ -1,7 +1,7 @@
 """Product pictures made from the real pack artwork. Blender, like render.py.
 
 Usage: python3 scripts/packs/scenes.py [--draft] [scene ...]
-Scenes: set sticks close gels film
+Scenes: set sticks choice ring close macro gels film
 The products are the only thing in any picture. Sachet artwork is a design concept; the softgel's real look isn't confirmed.
 """
 import math, os, random, sys
@@ -160,6 +160,31 @@ def close():
     im = render(s, "close", (2400, 1350), 56).convert("RGB"); im.save(f"{OUT}/close.webp", quality=86, method=6)
 
 
+def ring():
+    """The Loop: ninety sachets, one for each morning, laid in a circle. The gap at the top is where the two tests go."""
+    s = reset(); world(.62, "#F4F5F8"); softbox((-9, 7, 11), (0, 0, 0), 3.2, 6, 1500, "#FFF8F0"); softbox((9, -8, 12), (0, 0, 0), 9, 9, 420, "#F1F4FC"); floor()
+    kinds = [stick("orange", (0, 0), 0, seed=k) for k in (1, 3, 6, 8)]; gap, r = 12, 5.16; random.seed(4)
+    for i in range(90):
+        a = gap / 2 + (i + .5) * (360 - gap) / 90; src = kinds[i % 4]; o = src.copy(); bpy.context.collection.objects.link(o)
+        t = math.radians(a); rr = r + random.uniform(-.018, .018)
+        o.matrix_world = Matrix.Translation((rr * math.sin(t), rr * math.cos(t), .052)) @ Matrix.Rotation(-t + math.radians(random.uniform(-.35, .35)), 4, "Z")
+    for k in kinds: bpy.data.objects.remove(k)
+    camera((0, 0, 60), (0, 0, 0), 60 * 36 / 12.2); bpy.context.scene.camera.rotation_euler = (0, 0, 0)
+    im = render(s, "ring", (2000, 2000), 32); px = np.array(im); al = px[..., 3].astype(float); px[..., 3] = np.where(al > 235, al, np.clip((al - 30) * 1.14, 0, 255)).astype("uint8")
+    Image.fromarray(px).save(f"{OUT}/ring.webp", quality=88, method=6)
+
+
+def choice():
+    """The carton with the flavour you chose."""
+    for f in ("cocoa", "orange"):
+        s = reset(); world(.52, "#F4F5F8"); softbox((-4.4, -2.2, 4.2), (.2, -.4, .3), 1.3, 2.0, 265, "#FFF8F0"); softbox((4.5, -5, 3.4), (.2, 0, .6), 4, 3, 60, "#F1F4FC"); floor()
+        o = carton(NATTO, turn=25); o.location = (-.2, .42, 0)
+        for loc, yaw, seed in [((.62, -.62), -62, 1), ((1.12, -.2), -33, 3), ((.28, -1.3), -76, 5)]: stick(f, loc, yaw, seed=seed)
+        camera((.28, -7.2, 3.9), (.28, -.12, .66), 78)
+        im = render(s, f"choice-{f}", (1700, 1700), 40); px = np.array(im); al = px[..., 3].astype(float); px[..., 3] = np.where(al > 235, al, np.clip((al - 16) * 1.07, 0, 255)).astype("uint8")
+        Image.fromarray(px).save(f"{OUT}/choice-{f}.webp", quality=90, method=6)
+
+
 FRAMES = 78
 def drop():
     """A few softgels let go a hand's height above the paper. Blender works out how they land."""
@@ -220,6 +245,6 @@ def film():
         end.save(f"{OUT}/drop-end.webp", quality=88, method=6); end.save(f"{ROOT}/film/{FRAMES + 1:03d}.png"); base.save(f"{OUT}/drop-start.webp", quality=88, method=6)
 
 
-ALL = {"set": set_scene, "sticks": sticks, "close": close, "gels": gels, "macro": macro, "film": film}
+ALL = {"set": set_scene, "sticks": sticks, "close": close, "gels": gels, "macro": macro, "ring": ring, "choice": choice, "film": film}
 for k in WANT or ALL:
     ALL[k]()

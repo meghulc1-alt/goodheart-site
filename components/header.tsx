@@ -9,7 +9,7 @@ import { Wordmark } from "./ui";
 
 const NAV: [string, string][] = [
   ["Shop", "/shop"],
-  ["Categories", "/categories"],
+  ["The 90-Day Loop", "/loop"],
   ["Our science", "/science"],
   ["Our approach", "/approach"],
   ["About", "/about"],
@@ -24,13 +24,19 @@ export function Header() {
   const [q, setQ] = useState("");
   const hits = search(q, 6);
   const [scrolled, setScrolled] = useState(false);
+  const [over, setOver] = useState(false);
 
   useEffect(() => {
-    const check = () => setScrolled(scrollY > 60);
+    const check = () => {
+      setScrolled(scrollY > 60);
+      // Stay dark for as long as a dark opening is still behind the header.
+      const dark = document.querySelector("[data-head=\"dark\"]");
+      setOver(Boolean(dark && dark.getBoundingClientRect().bottom > 72));
+    };
     check();
     addEventListener("scroll", check, { passive: true });
     return () => removeEventListener("scroll", check);
-  }, []);
+  }, [path]);
 
   useEffect(() => { menu.current?.close(); find.current?.close(); setQ(""); }, [path]);
   const shut = () => { menu.current?.close(); find.current?.close(); };
@@ -43,10 +49,10 @@ export function Header() {
           Preview. Details marked XXXXX are still to be confirmed<span className="max-sm:hidden">, and no real orders are taken</span>.
         </p>
       )}
-      <header data-scrolled={scrolled || undefined} className="site-head sticky top-0 z-40">
+      <header data-scrolled={scrolled || undefined} data-over={over || undefined} className="site-head sticky top-0 z-40">
         <div className="wrap flex min-h-[4.5rem] items-center justify-between gap-6">
           <Link href="/" aria-label="Longwave Health, home" className="py-3"><Wordmark className="w-36 md:w-44" /></Link>
-          <nav aria-label="Main" className="hidden gap-8 nav:flex">
+          <nav aria-label="Main" className="hidden gap-8 whitespace-nowrap nav:flex">
             {NAV.map(([name, href]) => (
               <Link key={href} href={href} aria-current={on(href) ? "page" : undefined} className="py-3 font-medium tracking-tight underline-offset-8 hover:underline aria-[current]:underline aria-[current]:decoration-1">{name}</Link>
             ))}
@@ -73,7 +79,7 @@ export function Header() {
           </nav>
           <div className="mt-6 flex flex-wrap gap-x-7 gap-y-1 border-t border-ink/20 pt-5">
             <button type="button" onClick={() => { shut(); find.current?.showModal(); }} className="py-2 font-medium sm:hidden">Search</button>
-            {[["Journal", "/journal"], ["Account", "/account"], ["Track an order", "/track-order"], ["Contact", "/contact"]].map(([n, h]) => <Link key={h} href={h} onClick={shut} className="py-2 font-medium">{n}</Link>)}
+            {[["Categories", "/categories"], ["Journal", "/journal"], ["Account", "/account"], ["Track an order", "/track-order"], ["Contact", "/contact"]].map(([n, h]) => <Link key={h} href={h} onClick={shut} className="py-2 font-medium">{n}</Link>)}
           </div>
         </div>
       </dialog>

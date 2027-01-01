@@ -13,7 +13,7 @@
   --color-alert: #9c2a1a;
   --font-sans: var(--font-instrument), "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, "Noto Serif", serif;
-  --breakpoint-nav: 62rem;
+  --breakpoint-nav: 72rem;
   --ease-long: cubic-bezier(0.22, 0.7, 0.18, 1);
 }
 
@@ -120,6 +120,17 @@
 body:has([data-head="clear"]) .site-head:not([data-scrolled]) { background: transparent; }
 body:has([data-head="dark"]) .site-head:not([data-scrolled]) { background: transparent; color: var(--color-ivory); }
 
+/* Still black while a dark opening is behind it. */
+body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: var(--color-black); color: var(--color-ivory); }
+
+/* Tabs. The line under the chosen one draws itself in, and the words change in place. */
+.tab { position: relative; }
+.tab::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.5s var(--ease-long); }
+.tab[aria-selected="true"]::after { transform: none; }
+.panel { min-height: calc(100svh - 9rem); }
+@keyframes swap { from { opacity: 0; translate: 0 0.6rem; } }
+.panel:not([hidden]), .swap { animation: swap 0.45s var(--ease-long); }
+
 /* ---- Motion. One idea: a line that takes its time. ---- */
 
 /* The line draws itself once, then a slow light travels along it. */
@@ -142,6 +153,7 @@ body:has([data-head="dark"]) .site-head:not([data-scrolled]) { background: trans
   .word { display: inline-block; white-space: pre; animation: lift linear both; animation-timeline: view(); animation-range: cover calc(10% + var(--k) * 0.9%) cover calc(24% + var(--k) * 0.9%); }
   .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
   .scroll-draw { stroke-dasharray: 1; animation: draw linear both; animation-timeline: view(); animation-range: entry 20% cover 48%; }
+  .scroll-draw.soon { animation-range: entry 0% cover 24%; }
   .scroll-wipe { animation: wipe linear both; animation-timeline: view(); animation-range: entry 15% contain 20%; }
   .scroll-wipe-down { animation: wipe-down linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
 }
@@ -158,11 +170,85 @@ body:has([data-head="dark"]) .site-head:not([data-scrolled]) { background: trans
   .long i { animation: stretch cubic-bezier(0.3, 0.1, 0.3, 1) both; animation-timeline: view(); animation-range: cover 12% cover 52%; }
 }
 
+/* ---- The Loop. Ninety sachets, lit one a day. ---- */
+@property --day { syntax: "<number>"; inherits: true; initial-value: 90; }
+.ring-lit { mask-image: conic-gradient(from 6deg, #000 calc(var(--day) * 3.8667deg), transparent 0); }
+@keyframes ninety { from { --day: 0; } to { --day: 90; } }
+.dial-open, .dial-day { grid-area: 1 / 1; transition: opacity 0.5s; }
+.dial-day, .dial[data-begun] .dial-open { opacity: 0; }
+.dial[data-begun] .dial-day { opacity: 1; }
+/* On a phone: a line down the side, filled as you read. */
+@media (width < 64rem) {
+  .journey::before, .journey::after { content: ""; position: absolute; left: 3px; top: 0.9rem; bottom: 9rem; width: 1px; background: currentColor; opacity: 0.25; }
+  .journey::after { opacity: 1; transform-origin: top; }
+  .journey > li::before { content: ""; position: absolute; left: 0; top: 0.75rem; width: 7px; height: 7px; border-radius: 50%; background: var(--color-ivory); z-index: 1; }
+}
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes tick { from { opacity: 0.2; } to { opacity: 1; } }
+@supports (animation-timeline: view()) {
+  .ring-fill { animation: ninety linear both; animation-timeline: view(); animation-range: entry 25% cover 42%; }
+  .journey { view-timeline: --days block; }
+  .journey::after { animation: grow linear both; animation-timeline: --days; animation-range: cover 22% cover 86%; }
+  .mornings { view-timeline: --m block; }
+  .mornings i { animation: tick linear both; animation-timeline: --m; animation-range: cover calc(16% + (var(--r) * 30 + var(--k)) * 0.34%) cover calc(18% + (var(--r) * 30 + var(--k)) * 0.34%); }
+}
+
 /* "Health is a long game." The middle word is set as wide as the page. */
 .long-title { font-family: var(--font-serif); font-optical-sizing: auto; font-weight: 340; font-size: clamp(3.9rem, 14.4vw, 14rem); line-height: 0.92; letter-spacing: -0.045em; container-type: inline-size; }
 .long-title > span { display: block; }
 .long-title .long { display: flex; justify-content: space-between; letter-spacing: 0; }
 .long-title .long i { font-style: normal; display: block; }
+
+/* ---- The homepage in motion. Three moves and no others: things travel to their next place, dark rooms open, headlines rise. ---- */
+@keyframes up { from { clip-path: inset(0 -10% 100% -10%); translate: 0 0.55em; } to { clip-path: inset(-20% -10% -25% -10%); translate: 0 0; } }
+@keyframes part { from { clip-path: inset(0 clamp(1.25rem, 7vw, 7rem)); } to { clip-path: inset(0); } }
+@keyframes aperture { from { clip-path: inset(16% 21%); } to { clip-path: inset(0); } }
+@keyframes ease-back { from { scale: 1.07; } to { scale: 1; } }
+@supports (animation-timeline: view()) {
+  .up { animation: up linear both; animation-timeline: view(); animation-range: entry 10% cover 27%; }
+  .part { animation: part linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  .aperture { animation: aperture linear both; animation-timeline: view(); animation-range: entry 5% cover 44%; }
+  .closing img { animation: ease-back linear both; animation-timeline: view(); animation-range: entry 0% contain 60%; transform-origin: 70% 60%; }
+  /* On a phone the packs part as you leave them. */
+  @media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+    .go-lacto { animation: step-aside linear both; animation-timeline: view(); animation-range: contain 70% exit 90%; }
+    .go-natto { animation: step-up linear both; animation-timeline: view(); animation-range: contain 70% exit 90%; transform-origin: 50% 100%; }
+    .lay-box { animation: land linear both; animation-timeline: view(); animation-range: entry 0% cover 40%; transform-origin: 20% 100%; }
+  }
+}
+@keyframes step-aside { to { translate: 34% 0; } }
+@keyframes step-up { to { translate: 14% 4%; scale: 1.1; } }
+@keyframes land { from { translate: 9% 0; scale: 1.06; } to { translate: 0 0; scale: 1; } }
+
+/* The pinned opening. --k is how far through the scene we are, 0% to 100%, as ranges below. */
+.opening-end { position: absolute; bottom: 100svh; }
+@keyframes cross { to { transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--ds, 1)); } }
+@keyframes aside { to { transform: translateX(46vw) scale(0.9); } }
+@keyframes leave { to { opacity: 0; translate: 0 -9vh; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes come { from { opacity: 0; translate: 0 2.2rem; } to { opacity: 1; translate: 0 0; } }
+@keyframes reach { from { pointer-events: none; } to { pointer-events: auto; } }
+@supports (animation-timeline: view()) {
+  @media (width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: no-preference) {
+    .opening { --pinned: 1; height: 260svh; margin-top: -4.5rem; view-timeline: --open block; view-timeline-inset: 0px; }
+    .opening .stage { position: sticky; top: 0; height: 100svh; overflow: clip; background: var(--color-ivory); }
+    .opening .stage::before { content: ""; position: absolute; inset: 0; background: var(--color-mist); animation: fade-in linear both; animation-timeline: --open; animation-range: contain 14% contain 42%; }
+    .opening .hero { position: absolute; inset: 0; margin-top: 0; background: none; overflow: visible; }
+    .opening .first { position: absolute; inset: 0; display: grid; align-items: center; background: none; padding-top: 4.5rem; animation: reach linear both; animation-timeline: --open; animation-range: contain 40% contain 50%; }
+    .opening .first-in { width: 100%; padding-block: 0; }
+    .opening .first-box { width: min(100%, calc((100svh - 7rem) * 1.282)); margin-inline: auto; view-timeline: none; }
+    .opening :is(.go-words, .go-names, .go-line, .go-lacto, .go-natto, .come, .lay, .lay-box) { animation-timeline: --open; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.45, 0.05, 0.4, 1); }
+    .opening .go-words { animation-name: leave; animation-range: contain 2% contain 24%; }
+    .opening .go-names { animation-name: fade-out; animation-range: contain 0% contain 12%; }
+    .opening .go-line { animation-name: fade-out; animation-range: contain 12% contain 34%; }
+    .opening .go-lacto { animation-name: aside; animation-range: contain 4% contain 44%; animation-timing-function: cubic-bezier(0.55, 0, 0.7, 0.6); }
+    .opening .go-natto { transform-origin: 0 0; animation-name: cross, fade-out; animation-timeline: --open, --open; animation-range: contain 4% contain 43%, contain 44.6% contain 45.6%; }
+    .opening .lay-box { animation-name: fade-in; animation-range: contain 43.2% contain 44.6%; animation-timing-function: linear; }
+    .opening .lay { animation-name: lay; animation-range: contain calc(46% + var(--i) * 4%) contain calc(60% + var(--i) * 4%); }
+    .opening .come { animation-name: come; animation-range: contain calc(40% + var(--i) * 2.6%) contain calc(54% + var(--i) * 2.6%); }
+  }
+}
 
 /* The close fades into the page at its edges, so the floor has no end. */
 .closing::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#050505, transparent 12%, transparent 88%, var(--color-black)), linear-gradient(90deg, #050505, transparent 14%, transparent 92%, #050505); pointer-events: none; }

@@ -5,10 +5,11 @@ import { notFound } from "next/navigation";
 import { KnownList, StudyList } from "@/components/evidence";
 import { Figure } from "@/components/figures";
 import { Stage } from "@/components/arch";
-import { Gallery, LabelReader } from "@/components/gallery";
+import { LabelReader } from "@/components/gallery";
+import { LoopNatto } from "@/components/loop-intro";
 import { OpenBox } from "@/components/scenes";
 import { Carton } from "@/components/carton";
-import { BuyBox, StickyBuy } from "@/components/product";
+import { ProductTop } from "@/components/product";
 import { Documents } from "@/components/standard";
 import { Tabs } from "@/components/tabs";
 import { Crumbs, Faqs, FactText } from "@/components/ui";
@@ -47,20 +48,13 @@ export default async function ProductPage({ params }: P) {
   return (
     <>
       <div className="wrap pt-6 pb-5"><Crumbs trail={[["Shop", "/shop"], [p.fullName]]} /></div>
-      <div className="grid gap-12 md:px-[clamp(1.25rem,4.2vw,4rem)] lg:grid-cols-[1.4fr_1fr] lg:gap-[clamp(2.5rem,5vw,5rem)] min-[92rem]:mx-auto min-[92rem]:max-w-[92rem]">
-        <Gallery p={p} />
-        <div className="max-md:px-[clamp(1.25rem,4.2vw,4rem)]">
-          <div className="lg:sticky lg:top-24">
-            <h1 className="d1 text-[clamp(2.9rem,4.7vw,4.9rem)]"><span className="block">Longwave</span>{p.name}</h1>
-            <p className="lead mt-6 max-w-[26rem]">{p.summary}</p>
-            <div id="choose" className="mt-9"><BuyBox p={p} /></div>
-            <StickyBuy p={p} />
-          </div>
-        </div>
-      </div>
+      <ProductTop p={p} />
+
+      {/* Natto only: the programme, in one screen */}
+      {p.slug === "natto" && <LoopNatto />}
 
       {/* The short version */}
-      <section className="mt-[clamp(4rem,7vw,6.5rem)] bg-white">
+      <section className={`${p.slug === "natto" ? "" : "mt-[clamp(4rem,7vw,6.5rem)]"} bg-white`}>
         <div className="grid items-stretch lg:grid-cols-[1fr_1.1fr]">
           <div className="flex items-center overflow-clip bg-mist">{p.slug === "natto" ? <OpenBox still sizes="(min-width: 64rem) 50vw, 100vw" className="w-full" /> : <div className="relative aspect-[1700/1900] w-full self-stretch lg:aspect-auto"><Image src="/product/gels.webp" alt="The Longwave Lactoferrin carton with eleven amber softgels beside it" fill quality={88} sizes="(min-width: 64rem) 50vw, 100vw" className="object-cover object-[50%_60%]" /></div>}</div>
           <div className="self-center px-[clamp(1.25rem,5vw,5.5rem)] py-16">
@@ -75,6 +69,38 @@ export default async function ProductPage({ params }: P) {
           </div>
         </div>
       </section>
+
+      {/* The whole story, one subject at a time */}
+      <Tabs label={`More about ${p.fullName}`} items={[
+        { id: "ingredient", name: "The ingredient", body: <div className="wrap py-[clamp(2.25rem,4vw,3.75rem)]">{p.chapters.map((c, i) => <ChapterBlock key={c.id} c={c} first={i === 0} flip={i % 2 === 0} />)}<p className="mt-12"><Link href={`/science/${p.ingredient.toLowerCase()}`} className="link font-medium">Everything we know about {p.ingredient.toLowerCase()}, on one page</Link></p></div> },
+        { id: "evidence", name: "The evidence", body: (
+          <div className="wrap py-[clamp(2.25rem,4vw,3.75rem)]">
+            <div className="grid items-end gap-x-16 gap-y-5 lg:grid-cols-2"><h2 className="d2 max-w-[14ch]">{p.evidence.headline}</h2><p className="lead max-w-[34rem]">These studies looked at {p.ingredient.toLowerCase()}, the ingredient. None of them tested {p.fullName}, the finished product.</p></div>
+            <div className="mt-12"><KnownList evidence={p.evidence} /></div>
+            <h3 id="references" className="d3 mt-16 mb-6">The studies, with their limits</h3>
+            <StudyList ids={p.evidence.studies} />
+            <p className="mt-7"><Link href="/science#grading" className="link">How we grade evidence</Link></p>
+          </div>) },
+        { id: "formula", name: "What’s in it", body: (
+          <div className="wrap grid gap-12 py-[clamp(2.25rem,4vw,3.75rem)] lg:grid-cols-[1fr_1.9fr] lg:gap-[clamp(3rem,6vw,6rem)]">
+            <div className="lg:sticky lg:top-40 lg:self-start">
+              <div className="relative aspect-[100/186] max-w-[21rem]"><Image src={`/packs/faces/${p.code.toLowerCase()}-back.webp`} alt={`Back of the ${p.fullName} carton, with placeholders for details still to be confirmed`} fill quality={85} sizes="(min-width:64rem) 21rem, 90vw" className="object-contain" /></div>
+              <p className="note mt-4">Back of pack, design concept</p>
+            </div>
+            <div>
+              <h2 className="d2">What’s in it</h2>
+              <dl className="rows mt-8">
+                <Row k="Ingredients"><FactText fact={p.otherIngredients} /></Row>
+                {known.map(([k, v]) => <Row key={k} k={k}>{typeof v === "string" ? v : <FactText fact={v} />}</Row>)}
+              </dl>
+              <div className="mt-10 border border-dashed border-ink/60 px-6 py-6"><h3 className="q">Still to be confirmed</h3><p className="mt-2">{waiting.join(", ")}. We’ll publish each one before the first pack goes on sale.</p></div>
+              <h3 className="d3 mt-16">Quality and testing</h3>
+              <p className="mt-3 mb-8 max-w-[34rem]">We’ll only say this product is tested when there is a report you can open.</p>
+              <Documents only={p.slug} />
+            </div>
+          </div>) },
+        { id: "questions", name: "Questions", body: <div className="wrap grid gap-10 py-[clamp(2.25rem,4vw,3.75rem)] lg:grid-cols-[1fr_1.9fr] lg:gap-[clamp(3rem,6vw,6rem)]"><h2 className="d2">Questions</h2><Faqs items={p.faqs} /></div> },
+      ]} />
 
       {/* The label, whole and up close */}
       <LabelReader p={p} />
@@ -92,38 +118,6 @@ export default async function ProductPage({ params }: P) {
             </dl></div>
         </div>
       </section>
-
-      {/* The whole story, one subject at a time */}
-      <Tabs label={`More about ${p.fullName}`} items={[
-        { id: "ingredient", name: "The ingredient", body: <div className="wrap py-[clamp(3rem,6vw,5.5rem)]">{p.chapters.map((c, i) => <ChapterBlock key={c.id} c={c} first={i === 0} flip={i % 2 === 0} />)}<p className="mt-12"><Link href={`/science/${p.ingredient.toLowerCase()}`} className="link font-medium">Everything we know about {p.ingredient.toLowerCase()}, on one page</Link></p></div> },
-        { id: "evidence", name: "The evidence", body: (
-          <div className="wrap py-[clamp(3rem,6vw,5.5rem)]">
-            <div className="grid items-end gap-x-16 gap-y-5 lg:grid-cols-2"><h2 className="d2 max-w-[14ch]">{p.evidence.headline}</h2><p className="lead max-w-[34rem]">These studies looked at {p.ingredient.toLowerCase()}, the ingredient. None of them tested {p.fullName}, the finished product.</p></div>
-            <div className="mt-12"><KnownList evidence={p.evidence} /></div>
-            <h3 id="references" className="d3 mt-16 mb-6">The studies, with their limits</h3>
-            <StudyList ids={p.evidence.studies} />
-            <p className="mt-7"><Link href="/science#grading" className="link">How we grade evidence</Link></p>
-          </div>) },
-        { id: "formula", name: "What’s in it", body: (
-          <div className="wrap grid gap-12 py-[clamp(3rem,6vw,5.5rem)] lg:grid-cols-[1fr_1.9fr] lg:gap-[clamp(3rem,6vw,6rem)]">
-            <div className="lg:sticky lg:top-40 lg:self-start">
-              <div className="relative aspect-[100/186] max-w-[21rem]"><Image src={`/packs/faces/${p.code.toLowerCase()}-back.webp`} alt={`Back of the ${p.fullName} carton, with placeholders for details still to be confirmed`} fill quality={85} sizes="(min-width:64rem) 21rem, 90vw" className="object-contain" /></div>
-              <p className="note mt-4">Back of pack, design concept</p>
-            </div>
-            <div>
-              <h2 className="d2">What’s in it</h2>
-              <dl className="rows mt-8">
-                <Row k="Ingredients"><FactText fact={p.otherIngredients} /></Row>
-                {known.map(([k, v]) => <Row key={k} k={k}>{typeof v === "string" ? v : <FactText fact={v} />}</Row>)}
-              </dl>
-              <div className="mt-10 border border-dashed border-ink/60 px-6 py-6"><h3 className="q">Still to be confirmed</h3><p className="mt-2">{waiting.join(", ")}. We’ll publish each one before the first pack goes on sale.</p></div>
-              <h3 className="d3 mt-16">Quality and testing</h3>
-              <p className="mt-3 mb-8 max-w-[34rem]">We’ll only say this product is tested when there is a report you can open.</p>
-              <Documents only={p.slug} />
-            </div>
-          </div>) },
-        { id: "questions", name: "Questions", body: <div className="wrap grid gap-10 py-[clamp(3rem,6vw,5.5rem)] lg:grid-cols-[1fr_1.9fr] lg:gap-[clamp(3rem,6vw,6rem)]"><h2 className="d2">Questions</h2><Faqs items={p.faqs} /></div> },
-      ]} />
 
       {others.map((o) => (
         <section key={o.slug} className="border-t border-ink/15 bg-white">
@@ -152,7 +146,7 @@ function ChapterBlock({ c, first, flip }: { c: Chapter; first: boolean; flip: bo
     </div>
   );
   return (
-    <section id={c.id} className={`scroll-mt-40 ${first ? "pb-[clamp(3rem,5vw,4.5rem)]" : "border-t border-ink/15 py-[clamp(3rem,5vw,4.5rem)]"}`}>
+    <section id={c.id} className={`scroll-mt-40 ${first ? "pb-[clamp(2.5rem,4vw,3.75rem)]" : "border-t border-ink/15 py-[clamp(2.5rem,4vw,3.75rem)]"}`}>
       <div className={`grid gap-10 lg:grid-cols-2 lg:gap-[clamp(3rem,7vw,7rem)] ${c.figure ? "items-center" : ""}`}>
         {c.figure ? <><div className={flip ? "lg:order-2" : ""}><h2 className="d2 max-w-[13ch]">{c.title}</h2><div className="mt-7">{words}</div></div><div className="mx-auto w-full max-w-[36rem]"><Figure id={c.figure} /></div></> : <><h2 className="d2 max-w-[13ch]">{c.title}</h2>{words}</>}
       </div>

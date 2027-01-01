@@ -15,7 +15,7 @@ export function Questions() {
     <section aria-labelledby="ask" className="bg-white">
       <div className="wrap grid gap-x-[clamp(3rem,7vw,7rem)] gap-y-10 py-[clamp(4rem,8vw,8rem)] lg:grid-cols-[1fr_1.35fr]">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <h2 id="ask" className="d1 max-w-[9ch]">Ask it anything.</h2>
+          <h2 id="ask" className="d1 up max-w-[9ch]">Ask it anything.</h2>
           <p className="lead mt-7 max-w-[27rem]">Not everyone needs a supplement. If you’ve decided to look at one, these six questions will tell you more than the front of any pack.</p>
           <p className="mt-5 max-w-[27rem] text-ink/75">If a brand can’t answer them, keep walking. That includes us.</p>
         </div>

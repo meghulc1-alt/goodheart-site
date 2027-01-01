@@ -12,11 +12,11 @@ export function Arch() {
   const [natto, lacto] = products;
   return (
     <div className="relative aspect-[2/1.06]">
-      <svg viewBox="0 0 1000 500" className="absolute inset-x-0 bottom-0 w-full overflow-visible" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 1000 500" className="go-line absolute inset-x-0 bottom-0 w-full overflow-visible" fill="none" aria-hidden="true">
         <path d={line} pathLength={1} className="line-draw" vectorEffect="non-scaling-stroke" stroke="var(--color-ink)" strokeOpacity="0.45" strokeWidth="1.25" />
       </svg>
-      <div className="absolute bottom-[3.5%] left-[49%] w-[37%]"><Link href={`/products/${lacto.slug}`} aria-label={`${lacto.fullName}, ${lacto.strength.value}`} className="block"><Carton p={lacto} turn={-44} sway={3} scroll={16} hover={20} intro={-46} phase={-0.9} priority /></Link></div>
-      <div className="absolute -bottom-[1%] left-[12%] w-[42%]"><Link href={`/products/${natto.slug}`} aria-label={`${natto.fullName}, ${natto.strength.value}`} className="block"><Carton p={natto} turn={-25} sway={3} scroll={16} hover={-20} intro={-62} priority /></Link></div>
+      <div className="go-lacto absolute bottom-[3.5%] left-[49%] w-[37%]"><Link href={`/products/${lacto.slug}`} aria-label={`${lacto.fullName}, ${lacto.strength.value}`} className="block"><Carton p={lacto} turn={-44} sway={3} scroll={16} hover={20} intro={-46} phase={-0.9} priority /></Link></div>
+      <div data-go className="go-natto absolute -bottom-[1%] left-[12%] w-[42%]"><Link href={`/products/${natto.slug}`} aria-label={`${natto.fullName}, ${natto.strength.value}`} className="block"><Carton p={natto} turn={-25} sway={3} scroll={16} hover={-20} intro={-62} ride={{ turn: -35, tilt: -25, from: 0.04, to: 0.43 }} priority /></Link></div>
     </div>
   );
 }

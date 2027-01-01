@@ -2,54 +2,72 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { Product } from "@/lib/products/index.ts";
-import { CONCEPT } from "@/lib/pictures.ts";
+import { choice, CONCEPT } from "@/lib/pictures.ts";
 import { Carton } from "./carton";
 
-type View = { name: string; thumb: string; note: string } & ({ turn: number } | { pictures: { src: string; alt: string }[]; fill?: boolean });
+type Shots = { name: string; thumb: string; note: string; pictures: { src: string; alt: string }[]; fill?: boolean; /** The picture changes with the flavour. */ flavoured?: boolean };
+type View = { name: string; thumb: string; note: string; turn: number } | Shots;
 
-const views = (p: Product): View[] => {
-  const c = p.code.toLowerCase();
-  const sides: View[] = [
-    { name: "Front", thumb: `/packs/${c}-front.webp`, turn: -24, note: "Pack design concept. Drag to turn it." },
-    { name: "Side", thumb: `/packs/${c}-side.webp`, turn: -82, note: "Pack design concept. Drag to turn it." },
-    { name: "Back", thumb: `/packs/${c}-back.webp`, turn: -180, note: "Pack design concept. XXXXX marks a detail still to be confirmed." },
-  ];
+const views = (p: Product, flavour?: string): View[] => {
+  const c = p.code.toLowerCase(), name = p.fullName;
+  const front: View = { name: "Front", thumb: `/packs/${c}-front.webp`, turn: -24, note: "Pack design concept. Drag to turn it." };
+  const side: View = { name: "Side", thumb: `/packs/${c}-side.webp`, turn: -82, note: "Pack design concept. Drag to turn it." };
+  const back: View = { name: "Back", thumb: `/packs/${c}-back.webp`, turn: -180, note: "Pack design concept. XXXXX marks a detail still to be confirmed." };
   const label: View = { name: "Label", thumb: `/packs/faces/${c}-info.webp`, note: "The printed panel, laid flat. XXXXX marks a detail still to be confirmed.", pictures: [
-    { src: `/packs/faces/${c}-info.webp`, alt: `${p.fullName} side panel: how to take it, ingredients, allergens, storage, marketed by, customer care and licence number, with XXXXX where a detail isn’t confirmed` },
-    { src: `/packs/faces/${c}-back.webp`, alt: `${p.fullName} back panel: amounts per serving, safety note and batch details, with XXXXX where a detail isn’t confirmed` },
+    { src: `/packs/faces/${c}-info.webp`, alt: `${name} side panel: how to take it, ingredients, allergens, storage, marketed by, customer care and licence number, with XXXXX where a detail isn’t confirmed` },
+    { src: `/packs/faces/${c}-back.webp`, alt: `${name} back panel: amounts per serving, safety note and batch details, with XXXXX where a detail isn’t confirmed` },
   ] };
-  return p.slug === "natto"
-    ? [...sides, label, { name: "Sachets", thumb: "/product/stick-cocoa.webp", note: `${CONCEPT} Front of both flavours, and the back.`, pictures: [
-        { src: "/product/stick-cocoa.webp", alt: "Real Cocoa sachet, front: black, with Longwave, Natto, Nattokinase 10,000 FU" },
-        { src: "/product/stick-orange.webp", alt: "Natural Orange sachet, front: white, with Longwave, Natto, Nattokinase 10,000 FU" },
-        { src: "/product/stick-orange-back.webp", alt: "Natural Orange sachet, back: how to take it, the blood thinner warning, allergens, and batch details marked XXXXX" },
-      ] }]
-    : [...sides, label,
-        { name: "Softgels", thumb: "/product/macro.webp", fill: true, note: "Computer-made. The final softgel may look different.", pictures: [{ src: "/product/macro.webp", alt: "Five amber softgels up close, with the fine seam along each one" }] }];
+  if (!flavour) return [front, side, back, label, { name: "Softgels", thumb: "/product/macro.webp", fill: true, note: "Computer-made. The final softgel may look different.", pictures: [{ src: "/product/macro.webp", alt: "Five amber softgels up close, with the fine seam along each one" }] }];
+  const f = p.flavours.find((x) => x.id === flavour)!, look = f.id === "cocoa" ? "black" : "white";
+  return [
+    { name: "Together", thumb: choice(f.id), fill: true, flavoured: true, note: `${CONCEPT} ${f.name}.`, pictures: [{ src: choice(f.id), alt: `The ${name} carton with three ${f.name} sachets in front of it` }] },
+    { name: "Sachet", thumb: `/product/stick-${f.id}.webp`, flavoured: true, note: `${CONCEPT} ${f.name}, front and back.`, pictures: [
+      { src: `/product/stick-${f.id}.webp`, alt: `${f.name} sachet, front: ${look}, with Longwave, Natto, Nattokinase 10,000 FU` },
+      { src: `/product/stick-${f.id}-back.webp`, alt: `${f.name} sachet, back: how to take it, the blood thinner warning, allergens, and batch details marked XXXXX` },
+    ] },
+    front, back, label,
+  ];
 };
 
-/** The product, from every side. Front, side and back are one carton you can turn by hand. Nothing is ever cropped. */
-export function Gallery({ p }: { p: Product }) {
+/** The product, from every side, and the flavour you want. Front and back are one carton you can turn by hand. Nothing is ever cropped. */
+export function Gallery({ p, flavour, onFlavour }: { p: Product; flavour?: string; onFlavour?: (id: string) => void }) {
   const [at, setAt] = useState(0);
-  const all = views(p), v = all[at];
+  const all = views(p, flavour), v = all[at];
   const turn = "turn" in v ? v.turn : null;
+  // Every flavour's pictures stay on the page, so changing flavour is a cross-fade and not a wait.
+  const shots = all.flatMap((x, i) => ("pictures" in x ? (x.flavoured ? p.flavours.map((f) => ({ x: views(p, f.id)[i] as Shots, key: `${x.name}-${f.id}`, on: i === at && f.id === flavour, first: i === 0 && f.id === p.flavours[0].id })) : [{ x, key: x.name, on: i === at, first: false }]) : []));
+  const pick = (id: string) => { onFlavour?.(id); if (!(v as Shots).flavoured) setAt(0); };
   return (
     <div className="lg:sticky lg:top-24 lg:self-start">
-      <div className="relative aspect-[1/1.08] overflow-hidden lg:aspect-auto lg:h-[min(calc(100svh-14rem),50rem)] lg:min-h-[32rem]" style={{ background: p.colour.stage }}>
+      <div className={`relative aspect-[1/1.02] overflow-hidden lg:aspect-auto lg:min-h-[28rem] ${flavour ? "lg:h-[min(calc(100svh-20rem),46rem)]" : "lg:h-[min(calc(100svh-14rem),50rem)]"}`} style={{ background: p.colour.stage }}>
         <div inert={turn === null} className={`absolute inset-0 grid place-items-center transition-opacity duration-500 ${turn === null ? "opacity-0" : ""}`}>
-          <div className="w-[60%] lg:w-[min(64%,calc((min(100svh-14rem,50rem))*0.6))]"><Carton p={p} turn={turn ?? -24} sway={at === 0 ? 4 : 0} intro={-50} drag priority label={`${p.fullName} carton, ${v.name.toLowerCase()} view. Pack design concept.`} /></div>
+          <div className={flavour ? "w-[56%] lg:w-[min(60%,calc((min(100svh-20rem,46rem))*0.6))]" : "w-[60%] lg:w-[min(64%,calc((min(100svh-14rem,50rem))*0.6))]"}><Carton p={p} turn={turn ?? -24} sway={at === 0 ? 4 : 0} intro={flavour ? 0 : -50} drag priority={!flavour} label={`${p.fullName} carton, ${v.name.toLowerCase()} view. Pack design concept.`} /></div>
         </div>
-        {all.map((x, i) => "pictures" in x && (
-          <div key={x.name} inert={i !== at} className={`absolute inset-0 flex items-center justify-center gap-[3%] transition-[opacity,scale] duration-500 ${x.fill ? "" : "px-[7%] py-[6%]"} ${i === at ? "" : "pointer-events-none scale-[0.985] opacity-0"}`}>
-            {x.pictures.map((s) => <div key={s.src} className={`relative h-full ${x.fill ? "w-full" : "flex-1"}`}><Image src={s.src} alt={s.alt} fill quality={90} loading="lazy" sizes={x.fill ? "(min-width: 64rem) 56vw, 100vw" : "(min-width: 64rem) 26vw, 46vw"} className={x.fill ? "object-cover object-[50%_42%]" : "object-contain"} /></div>)}
+        {shots.map(({ x, key, on, first }) => (
+          <div key={key} inert={!on} className={`absolute inset-0 flex items-center justify-center gap-[3%] transition-[opacity,scale] duration-500 ${x.fill ? "" : "px-[7%] py-[5%]"} ${on ? "" : "pointer-events-none scale-[0.985] opacity-0"}`}>
+            {x.pictures.map((s) => <div key={s.src} className={`relative h-full ${x.fill ? "w-full" : "flex-1"}`}><Image src={s.src} alt={s.alt} fill quality={88} priority={first} loading={first ? undefined : "lazy"} sizes={x.fill ? "(min-width: 64rem) 56vw, 100vw" : "(min-width: 64rem) 26vw, 46vw"} className={x.flavoured && x.fill ? "object-contain [mask-image:linear-gradient(90deg,#000_78%,transparent_98%)] lg:scale-[1.15]" : x.fill ? "object-cover object-[50%_42%]" : "object-contain"} /></div>)}
           </div>
         ))}
       </div>
-      <div className="mt-3 max-md:px-[clamp(1.25rem,4.2vw,4rem)]">
-        <div role="group" aria-label="Views of the product" className="grid grid-cols-5 gap-2">
+      <div className="max-md:px-[clamp(1.25rem,4.2vw,4rem)]">
+        {flavour && (
+          <fieldset className="mt-3">
+            <legend className="sr-only">Flavour</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {p.flavours.map((f) => (
+                <label key={f.id} className="cursor-pointer border border-ink/25 px-3.5 pt-3 pb-3 transition-colors hover:border-ink has-checked:border-ink has-checked:bg-white has-checked:shadow-[inset_0_0_0_1px_var(--color-ink)] has-focus-visible:outline-2 has-focus-visible:outline-offset-4 sm:grid sm:grid-cols-[1fr_1.1fr] sm:items-center sm:gap-4">
+                  <input type="radio" name="flavour" checked={f.id === flavour} onChange={() => pick(f.id)} className="sr-only" />
+                  <span className="relative block aspect-[3.05]"><Image src={`/product/wide-${f.id}.webp`} alt="" fill sizes="14rem" className="object-contain" /></span>
+                  <span className="max-sm:mt-2 max-sm:block"><span className="block font-medium">{f.name}</span><span className="note block">{f.note}</span></span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <div role="group" aria-label="Views of the product" className="mt-3 grid grid-cols-5 gap-2">
           {all.map((x, i) => (
-            <button key={x.name} type="button" aria-pressed={i === at} onClick={() => setAt(i)} className="group text-left">
-              <span className="relative block aspect-square outline-offset-0 outline-ink group-aria-pressed:outline-2" style={{ background: p.colour.stage }}><Image src={x.thumb} alt="" fill sizes="8rem" className={"pictures" in x && x.fill ? "object-cover object-[50%_38%]" : "object-contain p-[12%]"} /></span>
+            <button key={x.name} type="button" aria-pressed={i === at} onClick={() => setAt(i)} className={`group text-left ${flavour ? "lg:flex lg:items-center lg:gap-3" : ""}`}>
+              <span className={`relative block aspect-square outline-offset-0 outline-ink group-aria-pressed:outline-2 ${flavour ? "lg:w-16 lg:shrink-0" : ""}`} style={{ background: p.colour.stage }}><Image src={x.thumb} alt="" fill sizes="8rem" className={"pictures" in x && x.fill ? "object-cover object-[50%_45%]" : "object-contain p-[12%]"} /></span>
               <span className="small mt-1.5 block text-ink/75 group-aria-pressed:font-medium group-aria-pressed:text-ink">{x.name}</span>
             </button>
           ))}

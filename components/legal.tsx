@@ -27,7 +27,7 @@ export function Reach() {
 }
 export function CompanyDetails() {
   const c = site.company;
-  return <p>{c.legalName}<br />CIN {c.cin}<br />{c.address}<br /><Reach /></p>;
+  return <p>Longwave Health is marketed by {c.legalName}<br />Registered office: {c.address}<br />CIN {c.cin}<br />FSSAI Lic. No. <FactText fact={c.fssai} /><br />GSTIN <FactText fact={c.gstin} /><br /><Reach /></p>;
 }
 export function Grievance() {
   const c = site.company;

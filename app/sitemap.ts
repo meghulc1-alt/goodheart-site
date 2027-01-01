@@ -5,7 +5,7 @@ import { ingredients } from "@/lib/science.ts";
 import { site } from "@/lib/site.ts";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
-    "", "/shop", "/categories", "/science", "/approach", "/about", "/journal", "/faq", "/contact", "/shipping", "/returns", "/privacy", "/terms", "/disclaimer",
+    "", "/shop", "/loop", "/categories", "/science", "/approach", "/about", "/journal", "/faq", "/contact", "/shipping", "/returns", "/privacy", "/terms", "/disclaimer",
     ...products.flatMap((p) => [`/products/${p.slug}`, `/evidence/${p.code.toLowerCase()}`]),
     ...activeCategories.map((c) => `/categories/${c.slug}`),
     ...ingredients.map((i) => `/science/${i.slug}`),

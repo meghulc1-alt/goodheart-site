@@ -8,7 +8,7 @@ function Words({ children, className = "" }: { children: string; className?: str
 /** What Longwave believes, in type alone. The word "long" takes the whole width of the page to say, as you scroll. */
 export function Statement() {
   return (
-    <section aria-labelledby="statement" className="overflow-clip bg-black text-ivory">
+    <section aria-labelledby="statement" className="part overflow-clip bg-black text-ivory">
       <div className="wrap pt-[clamp(5rem,9vw,9rem)] pb-[clamp(4.5rem,8vw,8rem)]">
         <h2 id="statement" className="long-title" aria-label="Health is a long game.">
           <span aria-hidden="true">Health is a</span>
