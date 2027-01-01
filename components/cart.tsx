@@ -68,23 +68,23 @@ export function CartProvider({ children }: { children: ReactNode }) {
       <p className="sr-only" role="status">{note}</p>
       <dialog ref={sheet} className="sheet" aria-labelledby="cart-title" onClick={(e) => e.target === sheet.current && close()}>
         <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-night/15 px-7 py-5">
+          <div className="flex items-center justify-between border-b border-ink/15 px-7 py-5">
             <h2 id="cart-title" className="d3">Your bag</h2>
             <button onClick={close} className="-mr-3 min-h-11 px-3 font-medium">Close</button>
           </div>
           {lines.length ? (
             <>
               <div className="flex-1 overflow-y-auto px-7"><CartLines compact /></div>
-              <div className="border-t border-night/15 px-7 py-6">
+              <div className="border-t border-ink/15 px-7 py-6">
                 <Totals lines={lines} />
-                <Link href="/checkout" onClick={close} className="btn btn-night mt-5 w-full">Check out</Link>
+                <Link href="/checkout" onClick={close} className="btn btn-ink mt-5 w-full">Check out</Link>
                 <Link href="/cart" onClick={close} className="link mt-4 block text-center">View bag</Link>
               </div>
             </>
           ) : (
             <div className="px-7 py-10">
               <p className="lead">Nothing in here yet.</p>
-              <Link href="/shop" onClick={close} className="btn btn-night mt-6">Shop products</Link>
+              <Link href="/shop" onClick={close} className="btn btn-ink mt-6">Shop products</Link>
             </div>
           )}
         </div>
@@ -107,7 +107,7 @@ export function Quantity({ value, onChange, name }: { value: number; onChange: (
 export function CartLines({ compact = false }: { compact?: boolean }) {
   const { lines, set } = useCart();
   return (
-    <ul className="divide-y divide-night/15">
+    <ul className="divide-y divide-ink/15">
       {lines.map(({ key, product: p, pack, flavour, qty, totalPaise }) => (
         <li key={key} className="flex gap-5 py-6">
           <Link href={`/products/${p.slug}`} tabIndex={-1} aria-hidden="true" className={`relative shrink-0 self-start overflow-hidden ${compact ? "h-32 w-[6.4rem]" : "h-40 w-32 md:h-56 md:w-44"}`} style={{ background: p.colour.ground }}>
@@ -140,7 +140,7 @@ export function Totals({ lines, full = false }: { lines: CartLine[]; full?: bool
       <div className={row}><dt>Subtotal</dt><dd>{rupees(t.subtotal)}</dd></div>
       <div className={row}><dt>Delivery</dt><dd>{t.delivery === null ? unknown : t.delivery === 0 ? "Free" : rupees(t.delivery)}</dd></div>
       {full && <div className={row}><dt>Taxes</dt><dd>Included in the price</dd></div>}
-      <div className="mt-2 flex justify-between gap-6 border-t border-night pt-3 text-xl font-medium ">
+      <div className="mt-2 flex justify-between gap-6 border-t border-ink pt-3 text-xl font-medium ">
         <dt>Total</dt><dd>{t.total === null ? <span className="tbc">XXXXX</span> : rupees(t.total)}</dd>
       </div>
     </dl>
@@ -148,8 +148,9 @@ export function Totals({ lines, full = false }: { lines: CartLine[]; full?: bool
 }
 
 /** Adds the product, or sends the customer to choose a size and flavour first. */
-export function AddToCart({ slug, name, options = false }: { slug: string; name: string; options?: boolean }) {
+export function AddToCart({ slug, name, options = false, quiet = false }: { slug: string; name: string; options?: boolean; quiet?: boolean }) {
   const { add } = useCart();
-  if (options) return <Link href={`/products/${slug}#choose`} className="btn btn-night" aria-label={`Choose a pack: ${name}`}>Choose a pack</Link>;
-  return <button type="button" onClick={() => add(slug)} className="btn btn-night" aria-label={`Add to bag: ${name}`}>Add to bag</button>;
+  const look = quiet ? "btn btn-line" : "btn btn-ink";
+  if (options) return <Link href={`/products/${slug}#choose`} className={look} aria-label={`Choose a pack: ${name}`}>Choose a pack</Link>;
+  return <button type="button" onClick={() => add(slug)} className={look} aria-label={`Add to bag: ${name}`}>Add to bag</button>;
 }

@@ -1,15 +1,21 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { arcs } from "@/lib/arcs.ts";
 import { rupees } from "@/lib/cart.ts";
-import { WORDMARK, WORDMARK_VIEWBOX } from "@/lib/logo.ts";
+import { SYMBOL, SYMBOL_VIEWBOX, WORDMARK, WORDMARK_VIEWBOX } from "@/lib/logo.ts";
 import { fromPrice, type Fact, type Product } from "@/lib/products/index.ts";
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox={WORDMARK_VIEWBOX} fill="none" stroke="currentColor" className={className} role="img" aria-label="Longwave">
-      {WORDMARK.map(([d, w]) => <path key={d.slice(0, 20)} d={d} strokeWidth={w} />)}
+    <svg viewBox={WORDMARK_VIEWBOX} fill="none" className={className} role="img" aria-label="Longwave">
+      {WORDMARK.map(([d, w]) => <path key={d.slice(0, 24)} d={d} {...(w ? { stroke: "currentColor", strokeWidth: w } : { fill: "currentColor" })} />)}
     </svg>
   );
+}
+
+/** One line, three arcs, each longer than the last. */
+export function Symbol({ className = "" }: { className?: string }) {
+  return <svg viewBox={SYMBOL_VIEWBOX} fill="none" stroke="currentColor" className={className} aria-hidden="true"><path d={SYMBOL[0]} strokeWidth={SYMBOL[1]} /></svg>;
 }
 
 /** Shows a confirmed fact, or XXXXX while we wait for it. `named` spells out what is missing, for use inside a sentence. */
@@ -21,12 +27,15 @@ export function Price({ p }: { p: Product }) {
   return <>{p.packs.length > 1 && "From "}{rupees(fromPrice(p))}</>;
 }
 
-/** Opening block for the inner pages. */
+/** Opening block for the inner pages. The line runs in flat and leaves in longer and longer arcs. */
 export function PageHead({ title, lead }: { title: ReactNode; lead?: ReactNode }) {
   return (
-    <div className="wrap pt-16 pb-16 md:pt-28 md:pb-24">
-      <h1 className="d1 max-w-[14ch]">{title}</h1>
-      {lead && <p className="lead mt-8 max-w-[36rem]">{lead}</p>}
+    <div className="relative overflow-clip">
+      <div className="wrap pt-14 md:pt-24">
+        <h1 className="d1 max-w-[15ch]"><span className="rise"><span>{title}</span></span></h1>
+        {lead && <p className="lead mt-7 max-w-[36rem]">{lead}</p>}
+      </div>
+      <LongLine className="mt-10 mb-12 h-[4.6rem] md:mt-4 md:mb-16 md:h-[9.5rem]" />
     </div>
   );
 }
@@ -51,5 +60,16 @@ export function Faqs({ items }: { items: { q: string; a: string }[] }) {
     <div className="rows">
       {items.map((f) => <details key={f.q} className="acc"><summary><span className="q">{f.q}</span></summary><p className="max-w-[36rem] pb-8">{f.a}</p></details>)}
     </div>
+  );
+}
+
+/** The brand line across a page: flat from the left edge, then three arcs, each 1.62 times longer than the last. */
+export function LongLine({ className = "" }: { className?: string }) {
+  const d = `M-4000 90H520${arcs(520, 90, 34, 3)}H6000`;
+  return (
+    <svg viewBox="0 0 1000 150" preserveAspectRatio="xMaxYMid meet" className={`block w-full overflow-visible ${className}`} fill="none" stroke="currentColor" aria-hidden="true">
+      <path d={d} vectorEffect="non-scaling-stroke" strokeWidth="1.25" opacity="0.5" />
+      <path d={`M520 90${arcs(520, 90, 34, 3)}`} pathLength={1} className="line-light" vectorEffect="non-scaling-stroke" strokeWidth="2" />
+    </svg>
   );
 }

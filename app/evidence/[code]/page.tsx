@@ -20,7 +20,7 @@ export default async function EvidencePage({ params }: P) {
   if (!p) notFound();
   return (
     <>
-      <section className="bg-sand">
+      <section className="bg-stone">
         <div className="wrap py-14 md:py-20">
           <p className="note">Evidence for {p.code}</p>
           <h1 className="d1 mt-4">{p.fullName}</h1>
@@ -29,7 +29,7 @@ export default async function EvidencePage({ params }: P) {
             <div><dt className="note">Strength</dt><dd><FactText fact={p.strength} /></dd></div>
             <div><dt className="note">Allergens</dt><dd>Contains {p.contains.join(", ").toLowerCase()}</dd></div>
           </dl>
-          <p className="mt-10 max-w-[44rem] border-t border-night pt-5"><strong className="font-medium">Read first.</strong> {p.readFirst}</p>
+          <p className="mt-10 max-w-[44rem] border-t border-ink pt-5"><strong className="font-medium">Read first.</strong> {p.readFirst}</p>
         </div>
       </section>
       <div className="wrap py-20">
@@ -40,7 +40,7 @@ export default async function EvidencePage({ params }: P) {
         <StudyList ids={p.evidence.studies} />
         <h2 className="d2 mt-24 mb-8">Documents</h2>
         <Documents only={p.slug} />
-        <div className="mt-12 flex flex-wrap gap-3"><Link href={`/products/${p.slug}`} className="btn btn-night">View product</Link><Link href="/contact" className="btn btn-line">Report a concern</Link></div>
+        <div className="mt-12 flex flex-wrap gap-3"><Link href={`/products/${p.slug}`} className="btn btn-ink">View product</Link><Link href="/contact" className="btn btn-line">Report a concern</Link></div>
       </div>
     </>
   );

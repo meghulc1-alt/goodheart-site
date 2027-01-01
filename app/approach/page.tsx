@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { Documents, pillars } from "@/components/standard";
+import { Arch } from "@/components/arch";
+import { Documents, Principles } from "@/components/standard";
 import { PageHead } from "@/components/ui";
 import { products } from "@/lib/products/index.ts";
 
@@ -25,29 +25,27 @@ export default function Philosophy() {
     <>
       <PageHead title="Slow on purpose" lead="Supplements are easy to sell and hard to be honest about. This is how we try to do the second part." />
       <section className="pb-[clamp(6rem,12vw,11rem)]">
-        <div className="wrap border-t border-night/15 pt-14 md:pt-20">
+        <div className="wrap border-t border-ink/15 pt-14 md:pt-20">
           <h2 className="d2 max-w-[13ch]">Four rules we can be held to</h2>
-          <div className="mt-20 grid gap-x-[clamp(3rem,8vw,8rem)] gap-y-20 md:grid-cols-2">
-            {pillars.map((p) => <div key={p.title}><h3 className="d3">{p.title}</h3><p className="mt-4 max-w-[28rem] text-night/75">{p.body}</p><p className="note mt-6 max-w-[28rem] border-t border-night/15 pt-4">{p.now}</p></div>)}
-          </div>
+          <div className="mt-14 md:mt-20"><Principles /></div>
         </div>
       </section>
 
-      <section className="bg-sand">
+      <section className="bg-stone">
         <div className="wrap band grid gap-14 lg:grid-cols-[1fr_1.2fr] lg:gap-[clamp(4rem,9vw,9rem)]">
           <h2 className="d2 max-w-[11ch]">How an ingredient gets in</h2>
-          <ol className="rows">{steps.map(([t, b], i) => <li key={t} className="grid grid-cols-[3rem_1fr] py-8"><span className="q text-night/75">{i + 1}</span><div><h3 className="q">{t}</h3><p className="mt-3 max-w-[30rem] text-night/75">{b}</p></div></li>)}</ol>
+          <ol className="rows">{steps.map(([t, b], i) => <li key={t} className="grid grid-cols-[3rem_1fr] py-8"><span className="q text-ink/75">{i + 1}</span><div><h3 className="q">{t}</h3><p className="mt-3 max-w-[30rem] text-ink/75">{b}</p></div></li>)}</ol>
         </div>
       </section>
 
       <section className="band">
         <div className="wrap grid items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-[clamp(4rem,9vw,9rem)]">
-          <div><div className="reveal relative aspect-square bg-light"><Image src="/packs/duo.webp" alt="Longwave Natto and Longwave Lactoferrin cartons" fill quality={85} sizes="(min-width:64rem) 48vw, 90vw" className="object-contain object-bottom px-[5%] pb-[10%]" /></div><p className="note mt-3">Pack design concepts</p></div>
-          <div><h2 className="d2 max-w-[10ch]">A pack you can argue with</h2><dl className="mt-12 space-y-9">{pack.map(([t, b]) => <div key={t}><dt className="q">{t}</dt><dd className="mt-2 max-w-[28rem] text-night/75">{b}</dd></div>)}</dl></div>
+          <div><div className="grid aspect-square place-items-center overflow-clip bg-forest pt-[6%]"><div className="w-[88%]"><Arch /></div></div><p className="note mt-3">Pack design concepts</p></div>
+          <div><h2 className="d2 max-w-[10ch]">A pack you can argue with</h2><dl className="mt-12 space-y-9">{pack.map(([t, b]) => <div key={t}><dt className="q">{t}</dt><dd className="mt-2 max-w-[28rem] text-ink/75">{b}</dd></div>)}</dl></div>
         </div>
       </section>
 
-      <section id="documents" className="bg-sand">
+      <section id="documents" className="bg-stone">
         <div className="wrap band grid gap-14 lg:grid-cols-[1fr_1.35fr] lg:gap-[clamp(4rem,9vw,9rem)]"><div><h2 className="d2">The paperwork</h2><p className="lead mt-8 max-w-[26rem]">What you can open today, and what you can’t yet.</p></div><Documents /></div>
       </section>
       <section className="wrap band text-center"><h2 className="d2">Now read a label</h2><div className="mt-10 flex flex-wrap justify-center gap-4">{products.map((p) => <Link key={p.slug} href={`/evidence/${p.code.toLowerCase()}`} className="btn btn-line">{p.fullName}</Link>)}</div></section>

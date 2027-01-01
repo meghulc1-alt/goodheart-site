@@ -5,7 +5,7 @@
  */
 export type Fact<T = string> = { value: T | null; pending: string };
 
-export type FigureId = "fu-field" | "two-lobes" | "milk-bars";
+export type FigureId = "fu-field" | "two-lobes" | "milk-bars" | "threads" | "chain";
 
 export type Chapter = {
   id: string;
@@ -43,7 +43,8 @@ export type Product = {
   source: string;
   categories: string[];
   contains: string[];
-  colour: { name: string; ground: string; line: string };
+  /** `ground` and `line` are the pack's own inks. `stage` is the colour the pack stands on across the site. */
+  colour: { name: string; ground: string; line: string; stage: string };
   /** Waves across the front of the pack. Each new code is 1.4 times longer than the last. */
   waves: number;
   pack: { nameSize: number; note: string[]; hasRenders: boolean };
@@ -71,6 +72,9 @@ export type Product = {
   warnings: string[];
   safetyQuestions: SafetyQuestion[];
 
+  /** Three short answers for the home page. */
+  science: [string, string][];
+  figure: FigureId;
   chapters: Chapter[];
   evidence: {
     headline: string;

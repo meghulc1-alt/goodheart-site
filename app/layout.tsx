@@ -8,6 +8,7 @@ import { site } from "@/lib/site.ts";
 import "./globals.css";
 
 const instrument = localFont({ src: "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2", weight: "400 700", variable: "--font-instrument", display: "swap" });
+const newsreader = localFont({ src: "../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2", weight: "200 800", variable: "--font-newsreader", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -17,13 +18,13 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   robots: site.preview ? { index: false, follow: false } : undefined,
 };
-export const viewport: Viewport = { themeColor: "#F6F2EC" };
+export const viewport: Viewport = { themeColor: "#17352B" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={`${instrument.variable}`} data-scroll-behavior="smooth">
+    <html lang="en-IN" className={`${instrument.variable} ${newsreader.variable}`} data-scroll-behavior="smooth">
       <body className="font-sans">
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-night focus:p-3 focus:text-salt">Skip to content</a>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:p-3 focus:text-ivory">Skip to content</a>
         <CartProvider>
           <Header />
           <main id="main">{children}</main>

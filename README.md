@@ -18,9 +18,10 @@ npm run build
 | Studies and how they are graded | `lib/science.ts` |
 | Countries, address formats, what is live | `lib/regions.ts` |
 | What to check before selling in a country | `docs/MARKETS.md` |
-| Photographs, and what to shoot next | `lib/photos.ts`, `docs/PHOTOGRAPHY.md` |
+| The identity: logo, colour, type, motion | `docs/BRAND.md`, `public/brand/` |
+| Pictures and where they come from | `docs/PHOTOGRAPHY.md` |
 | Journal articles | `lib/journal.ts` |
-| Official logo paths, from the brand book | `lib/logo.ts` |
+| Logo paths, generated | `lib/logo.ts`, `scripts/brand/logo.py` |
 | Colours and type | `app/globals.css` |
 | Pack artwork and 3D renders | `scripts/packs/` |
 

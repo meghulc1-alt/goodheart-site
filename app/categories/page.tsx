@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { Stage } from "@/components/arch";
+import { Carton } from "@/components/carton";
 import { PageHead } from "@/components/ui";
-import { activeCategories, packImage, productsIn } from "@/lib/products/index.ts";
+import { activeCategories, productsIn } from "@/lib/products/index.ts";
 
 export const metadata: Metadata = { title: "Categories", description: "Find Longwave products by what the ingredient is studied for." };
 
@@ -15,8 +16,8 @@ export default function Categories() {
           const list = productsIn(c.slug);
           return (
             <Link key={c.slug} href={`/categories/${c.slug}`} className="group">
-              <span className="reveal relative block aspect-[4/5] overflow-hidden" style={{ background: list[0].colour.ground }}><Image src={packImage(list[0], "hero")} alt="" fill quality={85} sizes="(min-width:48rem) 44vw, 90vw" className="object-contain object-bottom px-[9%] pt-[12%] pb-[9%]" /></span>
-              <span className="d3 mt-8 block underline-offset-4 group-hover:underline group-hover:decoration-1">{c.name}</span><span className="mt-3 block text-night/75">{c.blurb}</span><span className="note mt-4 block">{list.length} {list.length === 1 ? "product" : "products"}</span>
+              <Stage slug={list[0].slug} className="aspect-[4/4.4]"><div className="absolute bottom-[13.5%] left-1/2 w-[58%] -translate-x-1/2"><Carton p={list[0]} turn={-35} sway={3} scroll={34} hover={-24} /></div></Stage>
+              <span className="d3 mt-8 block underline-offset-4 group-hover:underline group-hover:decoration-1">{c.name}</span><span className="mt-3 block text-ink/75">{c.blurb}</span><span className="note mt-4 block">{list.length} {list.length === 1 ? "product" : "products"}</span>
             </Link>
           );
         })}

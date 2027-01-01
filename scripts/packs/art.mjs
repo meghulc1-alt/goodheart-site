@@ -1,19 +1,19 @@
 // Flat pack artwork, drawn from product data so every new product gets the same system.
-// Two inks: the product colour and Night. One unit here is 0.1 mm on a 100 x 186 x 46 mm working carton.
-import { WORDMARK, WORDMARK_VIEWBOX, LONG_L, LONG_L_VIEWBOX } from "../../lib/logo.ts";
+// Two inks: the product colour and Ink. One unit here is 0.1 mm on a 100 x 186 x 46 mm working carton.
+import { SYMBOL, SYMBOL_VIEWBOX, WORDMARK, WORDMARK_VIEWBOX } from "../../lib/logo.ts";
 
-const NIGHT = "#15171C";
-const SALT = "#F6F2EC";
+const NIGHT = "#13231D";
+const SALT = "#F5F1E7";
 export const SIZE = { front: [1000, 1860], back: [1000, 1860], side: [460, 1860], info: [460, 1860], top: [1000, 460] };
 
 const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const wordmark = (x, y, w, c) => {
   const [vx, vy, vw, vh] = WORDMARK_VIEWBOX.split(" ").map(Number);
-  return `<svg x="${x}" y="${y}" width="${w}" height="${(w * vh) / vw}" viewBox="${vx} ${vy} ${vw} ${vh}" fill="none" stroke="${c}">${WORDMARK.map(([d, s]) => `<path d="${d}" stroke-width="${s}"/>`).join("")}</svg>`;
+  return `<svg x="${x}" y="${y}" width="${w}" height="${(w * vh) / vw}" viewBox="${vx} ${vy} ${vw} ${vh}" fill="none">${WORDMARK.map(([d, s]) => `<path d="${d}" ${s ? `stroke="${c}" stroke-width="${s + 0.9}"` : `fill="${c}" stroke="${c}" stroke-width="0.9"`}/>`).join("")}</svg>`;
 };
-const longL = (x, y, w, c) => {
-  const [vx, vy, vw, vh] = LONG_L_VIEWBOX.split(" ").map(Number);
-  return `<svg x="${x}" y="${y}" width="${w}" height="${(w * vh) / vw}" viewBox="${vx} ${vy} ${vw} ${vh}" fill="none" stroke="${c}"><path d="${LONG_L[0]}" stroke-width="${LONG_L[1]}"/></svg>`;
+const symbol = (x, y, w, c) => {
+  const [vx, vy, vw, vh] = SYMBOL_VIEWBOX.split(" ").map(Number);
+  return `<svg x="${x}" y="${y}" width="${w}" height="${(w * vh) / vw}" viewBox="${vx} ${vy} ${vw} ${vh}" fill="none" stroke="${c}"><path d="${SYMBOL[0]}" stroke-width="${SYMBOL[1]}"/></svg>`;
 };
 
 /** Lines leave each face at the same heights, so faces and neighbouring packs join up. */
@@ -61,7 +61,7 @@ const faces = {
   side(p) {
     return [
       field(460, 1860, { waves: p.waves * 0.46, stroke: p.colour.ground, width: 6, ...BAND }),
-      longL(64, 78, 140, SALT),
+      symbol(64, 88, 190, SALT),
       text(64, 1690, 58, "Go the", { weight: 500, fill: SALT, track: -0.04 }),
       text(64, 1752, 58, "distance.", { weight: 500, fill: SALT, track: -0.04 }),
     ];
@@ -69,7 +69,7 @@ const faces = {
   info(p) {
     const row = (y, t, lines) => [text(54, y, 32, t, { weight: 600 }), ...lines.map((l, i) => text(54, y + 42 + i * 38, 30, l))];
     return [
-      longL(54, 90, 120, NIGHT),
+      symbol(54, 96, 170, NIGHT),
       ...row(300, "How to take it", p.slug === "natto" ? ["One sachet in 250 ml", "of water every morning,", "on an empty stomach."] : ["One softgel a day", "with water."]),
       ...row(500, "Ingredients", p.slug === "natto" ? ["Nattokinase, oat fibre,", "flavour. XXXXX"] : ["Lactoferrin. XXXXX"]),
       ...row(640, "Allergens", [`Contains ${p.contains.join(", ").toLowerCase()}.`]),
@@ -110,7 +110,7 @@ const faces = {
     ];
   },
   top(p) {
-    return [field(1000, 460, { waves: p.waves, lines: 9, amp: 46, stroke: p.colour.line, width: 5 }), longL(74, 110, 250, NIGHT), text(926, 340, 48, p.code, { mono: true, anchor: "end" })];
+    return [field(1000, 460, { waves: p.waves, lines: 9, amp: 46, stroke: p.colour.line, width: 5 }), symbol(74, 130, 330, NIGHT), text(926, 340, 48, p.code, { mono: true, anchor: "end" })];
   },
 };
 

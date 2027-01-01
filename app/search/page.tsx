@@ -12,7 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
       <h1 className="d1">Search</h1>
       <form action="/search" className="mt-8 flex max-w-[44rem] flex-col gap-3 sm:flex-row">
         <label className="flex-1"><span className="sr-only">Search Longwave</span><input key={q} name="q" type="search" defaultValue={q} className="field" placeholder="An ingredient, a product or a question" /></label>
-        <button className="btn btn-night">Search</button>
+        <button className="btn btn-ink">Search</button>
       </form>
       {q && <p className="mt-8" role="status">{hits.length ? `${hits.length} ${hits.length === 1 ? "result" : "results"} for “${q}”` : `Nothing matches “${q}”. Try an ingredient, like nattokinase.`}</p>}
       {hits.length > 0 && (

@@ -165,8 +165,6 @@ def studio():
 
 for p in PRODUCTS:
     c = p["code"]
-    flat = Image.open(f"{ROOT}/{c}-back.png").convert("RGB").resize((1000, 1860), Image.LANCZOS)
-    flat.save(f"{OUT}/{c}-back-flat.webp", quality=88, method=6)
     if "hero" in SHOTS:
         s = reset(); studio(); floor(); carton(p, turn=27)
         camera((0.25, -7.4, 1.5), (0.16, 0, 0.9), 112)

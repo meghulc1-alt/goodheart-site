@@ -1,47 +1,51 @@
 "use client";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { rupees } from "@/lib/cart.ts";
-import { activeCategories, fromPrice, hasOptions, packImage, products, type Product } from "@/lib/products/index.ts";
+import { activeCategories, fromPrice, hasOptions, products, type Product } from "@/lib/products/index.ts";
+import { Stage } from "./arch";
+import { Carton } from "./carton";
 import { AddToCart, Quantity, useCart } from "./cart";
 import { FactText, Price } from "./ui";
 
 
-/** One product: its pack on its own colour, with a few quiet lines under it. Used on the home page, the shop and category pages. */
+/** One flagship product: the carton on its own stage, and everything you need to choose it. */
 export function ProductCard({ p, priority = false }: { p: Product; priority?: boolean }) {
   return (
-    <article>
-      <Link href={`/products/${p.slug}`} className="reveal relative block aspect-[4/5] overflow-hidden" style={{ background: p.colour.ground }} aria-label={`View ${p.fullName}`}>
-        <Image src={packImage(p, "hero")} alt={`${p.fullName} carton. Pack design concept.`} fill priority={priority} quality={85} sizes="(min-width: 48rem) 46vw, 92vw" className="object-contain object-bottom px-[9%] pt-[12%] pb-[9%]" />
+    <article className="flex flex-col">
+      <Link href={`/products/${p.slug}`} className="block" aria-label={`View ${p.fullName}`}>
+        <Stage slug={p.slug} className="aspect-[4/4.7]"><div className="absolute bottom-[13.5%] left-1/2 w-[62%] -translate-x-1/2"><Carton p={p} turn={-35} sway={3} scroll={34} hover={-24} priority={priority} /></div></Stage>
       </Link>
-      <div className="mt-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"><h3 className="d3"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><p><Price p={p} /></p></div>
-      <p className="mt-2 max-w-[28rem]">{p.summary}</p>
-      <p className="mt-2">{p.strength.value}</p>
-      <p className="note mt-4 max-w-[30rem]">{p.readFirst}</p>
-      <div className="mt-7"><AddToCart slug={p.slug} name={p.fullName} options={hasOptions(p)} /></div>
+      <div className="mt-7 flex items-baseline justify-between gap-6"><h3 className="d2 text-[clamp(2rem,3.1vw,3rem)]"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><span className="note shrink-0">{p.code}</span></div>
+      <p className="lead mt-3 max-w-[27rem] md:min-h-[2lh]">{p.summary}</p>
+      <dl className="rows mt-7">
+        {([["Main ingredient", p.ingredient], ["Strength", <FactText key="s" fact={p.strength} />], ["Comes as", p.packs.map((x) => x.label.replace(/ .*/, "")).join(", ").replace(/, (\d+)$/, " or $1") + " " + p.packs[0].label.replace(/^\d+ /, "")], ["Price", <Price key="p" p={p} />]] as [string, React.ReactNode][]).map(([k, v]) => <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 py-3"><dt className="text-ink/75">{k}</dt><dd>{v}</dd></div>)}
+      </dl>
+      <p className="note mt-5 mb-7 max-w-[32rem]"><strong className="font-medium">Read first.</strong> {p.readFirst}</p>
+      <div className="mt-auto flex flex-wrap gap-3"><Link href={`/products/${p.slug}`} className="btn btn-ink" aria-label={`Explore product: ${p.fullName}`}>Explore product</Link><AddToCart slug={p.slug} name={p.fullName} options={hasOptions(p)} quiet /></div>
     </article>
   );
 }
 
-const VIEWS = [["hero", "at an angle"], ["front", "from the front"], ["back", "from the back"]] as const;
-/** Stacked pictures on a large screen, a swipeable row on a phone. */
+const VIEWS: [string, number][] = [["Front", -24], ["Side", -72], ["Back", -180], ["Label", 72]];
+/** The carton, held in front of you. Drag it, or press a side. */
 export function Gallery({ p }: { p: Product }) {
+  const [at, setAt] = useState(0);
   return (
     <div>
-      <div tabIndex={0} role="group" aria-label={`Pictures of ${p.fullName}`} className="scroller grid snap-x snap-mandatory auto-cols-[88%] grid-flow-col gap-2 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:gap-4">
-        {VIEWS.map(([v, how], i) => (
-          <div key={v} className={`relative aspect-[4/5] snap-center ${i === 0 ? "md:col-span-2" : ""}`} style={{ background: p.colour.ground }}>
-            <Image src={packImage(p, v)} alt={`${p.fullName} carton ${how}`} fill priority={i === 0} quality={85} sizes={i === 0 ? "(min-width: 64rem) 55vw, 90vw" : "(min-width: 64rem) 28vw, 90vw"} className="object-contain object-bottom px-[9%] pt-[10%] pb-[8%]" />
-          </div>
-        ))}
+      <Stage slug={p.slug} className="aspect-[1/1.12] lg:aspect-auto lg:h-[min(calc(100svh-10rem),54rem)] lg:min-h-[36rem]">
+        <div className="absolute bottom-[10.5%] left-1/2 w-[74%] -translate-x-1/2 lg:w-[min(66%,calc((min(100svh-10rem,54rem))*0.6))]"><Carton p={p} turn={VIEWS[at][1]} sway={at === 0 ? 5 : 0} drag priority label={`${p.fullName} carton, ${VIEWS[at][0].toLowerCase()} view. Pack design concept.`} /></div>
+      </Stage>
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 max-md:px-[clamp(1.25rem,4.2vw,4rem)]">
+        <div role="group" aria-label="Turn the carton" className="-ml-3 flex">{VIEWS.map(([n], i) => <button key={n} type="button" aria-pressed={i === at} onClick={() => setAt(i)} className="min-h-12 px-3 font-medium text-ink/70 decoration-1 underline-offset-8 hover:text-ink aria-pressed:text-ink aria-pressed:underline">{n}</button>)}</div>
+        <p className="note">Pack design concept. Drag to turn.</p>
       </div>
-      <p className="note mt-3 max-md:px-[clamp(1.25rem,4.2vw,4rem)]">Pack design concept</p>
     </div>
   );
 }
 
-const choice = "flex cursor-pointer items-center justify-between gap-4 border border-night/25 px-4 transition-colors hover:border-night has-checked:border-night has-checked:bg-white has-checked:shadow-[inset_0_0_0_1px_var(--color-night)] has-focus-visible:outline-2 has-focus-visible:outline-offset-4";
+const choice = "flex cursor-pointer items-center justify-between gap-4 border border-ink/25 px-4 transition-colors hover:border-ink has-checked:border-ink has-checked:bg-white has-checked:shadow-[inset_0_0_0_1px_var(--color-ink)] has-focus-visible:outline-2 has-focus-visible:outline-offset-4";
 
 export function BuyBox({ p, heading = false }: { p: Product; heading?: boolean }) {
   const { add } = useCart();
@@ -52,6 +56,7 @@ export function BuyBox({ p, heading = false }: { p: Product; heading?: boolean }
   const pack = p.packs.find((x) => x.id === packId)!;
   const flavour = p.flavours.find((x) => x.id === flavourId);
   const facts: [string, React.ReactNode][] = [
+    ["Main ingredient", p.ingredient],
     ["Strength", <FactText key="s" fact={p.strength} />],
     ["Serving", <FactText key="v" fact={p.serving} />],
     ...(p.packs.length === 1 ? [["Pack", `${pack.label}, lasts ${pack.lasts}`] as [string, string]] : []),
@@ -61,8 +66,9 @@ export function BuyBox({ p, heading = false }: { p: Product; heading?: boolean }
     <div>
       {heading && <h2 className="d2 mb-8">{p.fullName}</h2>}
       <dl className="rows">
-        {facts.map(([k, v]) => <div key={k} className="grid grid-cols-[6rem_1fr] gap-4 py-3.5"><dt className="text-night/75">{k}</dt><dd className="text-right">{v}</dd></div>)}
+        {facts.map(([k, v]) => <div key={k} className="grid grid-cols-[9rem_1fr] gap-4 py-3.5"><dt className="text-ink/75">{k}</dt><dd className="text-right">{v}</dd></div>)}
       </dl>
+      <p className="small mt-5 border-l-2 border-alert pl-4"><strong className="font-medium">Read first.</strong> {p.readFirst} <a href="#safety" className="link">Full safety notes</a></p>
       {p.flavours.length > 0 && (
         <fieldset className="mt-8">
           <legend className="font-medium">Flavour</legend>
@@ -80,11 +86,11 @@ export function BuyBox({ p, heading = false }: { p: Product; heading?: boolean }
           </div>
         </fieldset>
       )}
-      <p className="mt-8 text-2xl font-medium tracking-tight" aria-live="polite">{rupees(pack.pricePaise * qty)}</p>
+      <p className="d3 mt-8 text-[2.1rem]" aria-live="polite">{rupees(pack.pricePaise * qty)}</p>
       <p className="note mt-1">All taxes included. One-time purchase.</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Quantity value={qty} onChange={setQty} name={p.fullName} />
-        <button type="button" disabled={!p.inStock} onClick={() => add(p.slug, qty, packId, flavourId)} className="btn btn-night flex-1">{p.inStock ? "Add to bag" : "Out of stock"}</button>
+        <button type="button" disabled={!p.inStock} onClick={() => add(p.slug, qty, packId, flavourId)} className="btn btn-ink flex-1">{p.inStock ? "Add to bag" : "Out of stock"}</button>
       </div>
     </div>
   );
@@ -93,8 +99,10 @@ export function BuyBox({ p, heading = false }: { p: Product; heading?: boolean }
 /** Appears once the main buy button has scrolled away. */
 export function StickyBuy({ p }: { p: Product }) {
   const [on, setOn] = useState(false);
+  const [body, setBody] = useState<HTMLElement | null>(null);
   const mark = useRef<HTMLDivElement>(null);
   useEffect(() => {
+    setBody(document.body);
     const end = document.getElementById("buy");
     const check = () => {
       const past = (mark.current?.getBoundingClientRect().top ?? 1) < 0;
@@ -108,12 +116,13 @@ export function StickyBuy({ p }: { p: Product }) {
   return (
     <>
       <div ref={mark} />
-      <div inert={!on} className={`fixed inset-x-0 bottom-0 z-30 border-t border-night/15 bg-salt transition-transform duration-300 ${on ? "" : "translate-y-full"}`}>
+      {/* Placed on the page itself, so nothing further down can cover it. */}
+      {body && createPortal(<div inert={!on} className={`fixed inset-x-0 bottom-0 z-30 border-t border-ink/15 bg-ivory transition-transform duration-300 ${on ? "" : "translate-y-full"}`}>
         <div className="wrap flex items-center justify-between gap-5 py-3">
           <p className="min-w-0"><span className="block truncate font-medium">{p.fullName}</span><span className="small"><Price p={p} /></span></p>
           <AddToCart slug={p.slug} name={p.fullName} options={hasOptions(p)} />
         </div>
-      </div>
+      </div>, body)}
     </>
   );
 }
@@ -152,12 +161,12 @@ export function ShopGrid() {
       : sort === "price" ? fromPrice(a) - fromPrice(b)
       : a.code.localeCompare(b.code));
   const filtered = Boolean(cat || type || avoid.length);
-  const pick = "h-12 w-full border border-[#9c9a8e] bg-white px-3 text-base";
+  const pick = "h-12 w-full border border-[#83897d] bg-white px-3 text-base";
 
   return (
     <>
       <div className="wrap pb-14">
-        <div className="grid grid-cols-2 items-end gap-x-5 gap-y-5 border-t border-night/15 pt-8 md:grid-cols-[1.4fr_1fr_1.3fr_1fr]">
+        <div className="grid grid-cols-2 items-end gap-x-5 gap-y-5 border-t border-ink/15 pt-8 md:grid-cols-[1.4fr_1fr_1.3fr_1fr]">
           <label className="small">Category
             <select className={`${pick} mt-1`} value={cat} onChange={(e) => change({ cat: e.target.value })}>
               <option value="">All categories</option>
@@ -175,7 +184,7 @@ export function ShopGrid() {
             <div className="mt-1 flex h-12 items-center gap-5">
               {allergens.map((a) => (
                 <label key={a} className="flex min-h-11 items-center gap-2 text-base">
-                  <input type="checkbox" className="size-5 accent-night" checked={avoid.includes(a)} onChange={(e) => change({ avoid: e.target.checked ? [...avoid, a] : avoid.filter((x) => x !== a) })} />{a}
+                  <input type="checkbox" className="size-5 accent-ink" checked={avoid.includes(a)} onChange={(e) => change({ avoid: e.target.checked ? [...avoid, a] : avoid.filter((x) => x !== a) })} />{a}
                 </label>
               ))}
             </div>
@@ -196,7 +205,7 @@ export function ShopGrid() {
       {list.length ? (
         <div className="wrap grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-20 pb-36 md:grid-cols-2">{list.map((p, i) => <ProductCard key={p.slug} p={p} priority={i < 2} />)}</div>
       ) : (
-        <div className="wrap pb-24"><p className="d3 max-w-[20ch]">No products match those filters.</p><button type="button" className="btn btn-night mt-7" onClick={() => change({ cat: "", type: "", avoid: [] })}>Clear filters</button></div>
+        <div className="wrap pb-24"><p className="d3 max-w-[20ch]">No products match those filters.</p><button type="button" className="btn btn-ink mt-7" onClick={() => change({ cat: "", type: "", avoid: [] })}>Clear filters</button></div>
       )}
     </>
   );

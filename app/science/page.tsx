@@ -24,17 +24,17 @@ export default function Science() {
         </div>
       </section>
 
-      <section id="grading" className="bg-sand">
+      <section id="grading" className="bg-stone">
         <div className="wrap band">
           <h2 className="d2 max-w-[14ch]">How we grade evidence</h2>
           <p className="lead mt-8 max-w-[34rem]">Not every study can answer the same question. We sort them into four kinds, from the ones that settle most to the ones that settle least.</p>
           <ol className="rows mt-16">
             {([4, 3, 2, 1] as Study["weight"][]).map((w) => (
-              <li key={w} className="grid items-center gap-x-10 gap-y-3 py-8 md:grid-cols-[9rem_1fr_1.6fr]"><Grade weight={w} /><h3 className="d3">{WEIGHTS[w].name}</h3><p className="text-night/75">{WEIGHTS[w].meaning}</p></li>
+              <li key={w} className="grid items-center gap-x-10 gap-y-3 py-8 md:grid-cols-[9rem_1fr_1.6fr]"><Grade weight={w} /><h3 className="d3">{WEIGHTS[w].name}</h3><p className="text-ink/75">{WEIGHTS[w].meaning}</p></li>
             ))}
           </ol>
           <div className="mt-24 grid gap-x-14 gap-y-12 md:grid-cols-3">
-            {[["Ingredient or product?", "A study of an ingredient is not a study of our pack. None of our finished products has been through a clinical trial, and we say so on each page."], ["Who paid?", "When the authors worked for a company that sells the ingredient, we tell you, and we don’t build a claim on it."], ["When it changes", "New research can prove us wrong. When it does, we change the page. Last checked January 2027."]].map(([t, b]) => <div key={t}><h3 className="d3">{t}</h3><p className="mt-4 text-night/75">{b}</p></div>)}
+            {[["Ingredient or product?", "A study of an ingredient is not a study of our pack. None of our finished products has been through a clinical trial, and we say so on each page."], ["Who paid?", "When the authors worked for a company that sells the ingredient, we tell you, and we don’t build a claim on it."], ["When it changes", "New research can prove us wrong. When it does, we change the page. Last checked January 2027."]].map(([t, b]) => <div key={t}><h3 className="d3">{t}</h3><p className="mt-4 text-ink/75">{b}</p></div>)}
           </div>
         </div>
       </section>
@@ -42,7 +42,7 @@ export default function Science() {
       <section className="band">
         <div className="wrap">
           <h2 className="d2">Plain explanations</h2>
-          <div className="rows mt-12">{posts.map((p) => <Link key={p.slug} href={`/journal/${p.slug}`} className="group grid items-baseline gap-x-10 gap-y-2 py-8 md:grid-cols-[1.3fr_1fr]"><span className="d3 underline-offset-4 group-hover:underline group-hover:decoration-1">{p.title}</span><span className="text-night/75">{p.summary}</span></Link>)}</div>
+          <div className="rows mt-12">{posts.map((p) => <Link key={p.slug} href={`/journal/${p.slug}`} className="group grid items-baseline gap-x-10 gap-y-2 py-8 md:grid-cols-[1.3fr_1fr]"><span className="d3 underline-offset-4 group-hover:underline group-hover:decoration-1">{p.title}</span><span className="text-ink/75">{p.summary}</span></Link>)}</div>
         </div>
       </section>
     </>

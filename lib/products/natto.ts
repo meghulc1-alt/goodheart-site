@@ -10,7 +10,7 @@ export const natto: Product = {
   source: "Fermented soybean",
   categories: ["heart-and-circulation"],
   contains: ["Soy", "Oats"],
-  colour: { name: "Long Red", ground: "#F0523A", line: "#C93C27" },
+  colour: { name: "Long Red", ground: "#F0523A", line: "#C93C27", stage: "#C5CCB8" },
   waves: 4,
   pack: {
     nameSize: 500,
@@ -89,6 +89,13 @@ export const natto: Product = {
     },
   ],
 
+  science: [
+    ["What it is", "An enzyme of 275 amino acids, made by the bacterium that turns soybeans into natto."],
+    ["What it does", "In laboratory tests it cuts fibrin, the protein mesh that holds a blood clot together. That is called fibrinolytic activity."],
+    ["What FU measures", "How fast an enzyme breaks down fibrin in a standard test. It counts work, not weight."],
+    ["Lab or people?", "Cutting fibrin in a dish is not proof of a benefit in a person. Trials in people are fewer, and their results are mixed."],
+  ],
+  figure: "fu-field",
   chapters: [
     {
       id: "what-is-natto",
@@ -98,6 +105,7 @@ export const natto: Product = {
         "Natto is a traditional Japanese food. Cooked soybeans are fermented with a bacterium called Bacillus subtilis until they grow a coat of fine, sticky threads.",
         "People eat it over rice, usually in the morning. It smells strong, and many people never get used to it.",
       ],
+      figure: "threads",
     },
     {
       id: "what-is-nattokinase",

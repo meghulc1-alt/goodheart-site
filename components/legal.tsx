@@ -9,10 +9,10 @@ export function Policy({ title, lead, sections, updated = "1 January 2027", draf
   return (
     <>
       <div className="wrap pt-16 pb-14 md:pt-28 md:pb-20"><h1 className="d1 max-w-[14ch]">{title}</h1><p className="lead mt-6 max-w-[38rem]">{lead}</p>
-        {draft && site.preview && <p className="mt-7 max-w-[44rem] border border-dashed border-night px-5 py-4"><strong className="font-medium">Draft.</strong> {draft}</p>}</div>
+        {draft && site.preview && <p className="mt-7 max-w-[44rem] border border-dashed border-ink px-5 py-4"><strong className="font-medium">Draft.</strong> {draft}</p>}</div>
       <div className="wrap grid gap-10 pb-24 lg:grid-cols-[16rem_minmax(0,44rem)] lg:gap-20">
-        <nav aria-label="On this page" className="self-start lg:sticky lg:top-28"><ul className="border-t border-night/15 pt-3">{sections.map((s) => <li key={s.id}><a href={`#${s.id}`} className="block py-1.5 underline-offset-4 hover:underline">{s.title}</a></li>)}</ul></nav>
-        <div>{sections.map((s) => <section key={s.id} id={s.id} className="prose border-t border-night/15 pt-8 pb-14"><h2 className="!mt-0">{s.title}</h2>{s.body}</section>)}<p className="note">Last updated {updated}.</p></div>
+        <nav aria-label="On this page" className="self-start lg:sticky lg:top-28"><ul className="border-t border-ink/15 pt-3">{sections.map((s) => <li key={s.id}><a href={`#${s.id}`} className="block py-1.5 underline-offset-4 hover:underline">{s.title}</a></li>)}</ul></nav>
+        <div>{sections.map((s) => <section key={s.id} id={s.id} className="prose border-t border-ink/15 pt-8 pb-14"><h2 className="!mt-0">{s.title}</h2>{s.body}</section>)}<p className="note">Last updated {updated}.</p></div>
       </div>
     </>
   );

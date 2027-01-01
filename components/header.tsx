@@ -39,7 +39,7 @@ export function Header() {
   return (
     <>
       {site.preview && (
-        <p className="bg-night px-5 py-2 text-center text-sm text-salt/90">
+        <p className="bg-ink px-5 py-2 text-center text-sm text-ivory/90">
           Preview. Details marked XXXXX are still to be confirmed<span className="max-sm:hidden">, and no real orders are taken</span>.
         </p>
       )}
@@ -71,7 +71,7 @@ export function Header() {
           <nav aria-label="Menu" className="mt-6 grid">
             {NAV.map(([name, href]) => <Link key={href} href={href} onClick={shut} className="d2 py-3">{name}</Link>)}
           </nav>
-          <div className="mt-6 flex flex-wrap gap-x-7 gap-y-1 border-t border-night/20 pt-5">
+          <div className="mt-6 flex flex-wrap gap-x-7 gap-y-1 border-t border-ink/20 pt-5">
             <button type="button" onClick={() => { shut(); find.current?.showModal(); }} className="py-2 font-medium sm:hidden">Search</button>
             {[["Journal", "/journal"], ["Account", "/account"], ["Track an order", "/track-order"], ["Contact", "/contact"]].map(([n, h]) => <Link key={h} href={h} onClick={shut} className="py-2 font-medium">{n}</Link>)}
           </div>
@@ -83,10 +83,10 @@ export function Header() {
           className="wrap pt-5 pb-10"
           onSubmit={(e) => { e.preventDefault(); if (q.trim()) { shut(); router.push(`/search?q=${encodeURIComponent(q.trim())}`); } }}
         >
-          <div className="flex items-end gap-4 border-b border-night">
+          <div className="flex items-end gap-4 border-b border-ink">
             <label className="flex-1">
               <span className="sr-only">Search Longwave</span>
-              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Search" enterKeyHint="search" className="d2 w-full bg-transparent py-4 outline-none placeholder:text-night/55" />
+              <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Search" enterKeyHint="search" className="d2 w-full bg-transparent py-4 outline-none placeholder:text-ink/55" />
             </label>
             <button type="button" onClick={shut} className="min-h-12 px-3 font-medium">Close</button>
           </div>

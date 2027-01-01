@@ -10,7 +10,7 @@ export const lactoferrin: Product = {
   source: "Cow’s milk",
   categories: ["iron-and-nutrient-balance"],
   contains: ["Milk"],
-  colour: { name: "Amber", ground: "#EDA65A", line: "#C98437" },
+  colour: { name: "Amber", ground: "#EDA65A", line: "#C98437", stage: "#E7E2D4" },
   waves: 2.8,
   pack: {
     nameSize: 270,
@@ -67,6 +67,13 @@ export const lactoferrin: Product = {
     },
   ],
 
+  science: [
+    ["What it is", "A protein found in milk, tears and saliva. Ours comes from cow’s milk."],
+    ["How it holds iron", "It folds into two lobes. Each lobe has a cleft that closes around one iron atom."],
+    ["What it does", "In the body it is one of several proteins that bind iron. It belongs to the same family as transferrin, which carries iron in blood."],
+    ["Is it iron?", "No. It is not an iron supplement, and it should not be taken to treat low iron."],
+  ],
+  figure: "two-lobes",
   chapters: [
     {
       id: "what-is-lactoferrin",
@@ -76,6 +83,7 @@ export const lactoferrin: Product = {
         "Lactoferrin was first found in cow’s milk in 1939, and purified in the 1960s. The name joins the Latin words for milk and iron.",
         "Your own body makes it too. It belongs to the same family as transferrin, the protein that carries iron in blood.",
       ],
+      figure: "chain",
       sources: ["ashraf-2023"],
     },
     {

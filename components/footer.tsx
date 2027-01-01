@@ -2,7 +2,7 @@ import Link from "next/link";
 import { products } from "@/lib/products/index.ts";
 import { site } from "@/lib/site.ts";
 import { Region } from "./region";
-import { FactText, Wordmark } from "./ui";
+import { FactText, Symbol, Wordmark } from "./ui";
 
 const groups: [string, [string, string][]][] = [
   ["Shop", [["All products", "/shop"], ...products.map((p): [string, string] => [p.fullName, `/products/${p.slug}`]), ["Categories", "/categories"]]],
@@ -14,25 +14,27 @@ const groups: [string, [string, string][]][] = [
 export function Footer() {
   const c = site.company;
   return (
-    <footer className="bg-night text-salt">
-      <div className="wrap border-t border-salt/25 pt-16 pb-10">
+    <footer className="bg-ink text-ivory">
+      <div className="wrap pt-16 pb-10 md:pt-20">
         <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr]">
           <div>
-            <Wordmark className="w-44" />
-            <div className="mt-10"><Region /></div>
+            <Symbol className="w-20" />
+            <Wordmark className="mt-7 w-44" />
+            <p className="mt-8"><a href={`mailto:${c.email.value}`} className="block py-1 underline-offset-4 hover:underline">{c.email.value}</a><a href={`tel:${c.phone.value?.replace(/ /g, "")}`} className="block py-1 underline-offset-4 hover:underline">{c.phone.value}</a></p>
+            <div className="mt-6"><Region /></div>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
             {groups.map(([name, links]) => (
               <nav key={name} aria-label={name}>
                 <h2 className="text-[1.0625rem] font-medium tracking-tight">{name}</h2>
                 <ul className="mt-3">
-                  {links.map(([t, h]) => <li key={h}><Link href={h} className="block py-1.5 text-salt/85 underline-offset-4 hover:text-salt hover:underline">{t}</Link></li>)}
+                  {links.map(([t, h]) => <li key={h}><Link href={h} className="block py-1.5 text-ivory/85 underline-offset-4 hover:text-ivory hover:underline">{t}</Link></li>)}
                 </ul>
               </nav>
             ))}
           </div>
         </div>
-        <div className="small mt-16 grid gap-6 border-t border-salt/25 pt-6 text-salt/80 md:grid-cols-2">
+        <div className="small mt-16 grid gap-6 border-t border-ivory/25 pt-6 text-ivory/80 md:grid-cols-2">
           <p>Longwave products are health supplements, not medicines. They are not intended to diagnose, treat, cure or prevent any disease. Not for medicinal use.</p>
           <p>
             Longwave Health is marketed by {c.legalName}, {c.address}. CIN {c.cin}. FSSAI Lic. No. <FactText fact={c.fssai} />
