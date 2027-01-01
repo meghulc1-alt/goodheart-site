@@ -11,6 +11,7 @@
   --color-dusk: #afa2cf;
   --color-moss: #b3be93;
   --color-rose: #e9aba6;
+  --color-sea: #17616b;
   --font-sans: var(--font-instrument), "Helvetica Neue", Arial, "Noto Sans", sans-serif;
   --font-mono: var(--font-dm), ui-monospace, Menlo, monospace;
   --breakpoint-nav: 62rem;
@@ -40,6 +41,11 @@
   .lead { font-size: clamp(1.15rem, 1.55vw, 1.45rem); line-height: 1.36; letter-spacing: -0.012em; }
   .small { font-size: 0.9375rem; line-height: 1.45; }
   .mono { font-family: var(--font-mono); letter-spacing: -0.02em; }
+
+  .room { padding-block: clamp(6rem, 14vw, 13.5rem); }
+  .h2 { font-size: clamp(2.1rem, 4vw, 3.9rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance; }
+  .reveal img { transition: scale 1.1s cubic-bezier(0.2, 0.6, 0.2, 1); }
+  a:hover > .reveal img, a.reveal:hover img { scale: 1.015; }
 
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 3.25rem; padding: 0.7rem 1.6rem; font-weight: 500; letter-spacing: -0.015em; text-align: center; border: 2px solid transparent; transition: background-color 0.2s, color 0.2s; }
   .btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -84,6 +90,16 @@
 body:has([data-head="light"]) .site-head { background: var(--color-light); }
 body:has([data-head="night"]) .site-head { background: var(--color-night); color: var(--color-salt); }
 body:has([data-head="tide"]) .site-head { background: var(--color-tide); }
+
+/* Over a photograph the header is clear at the top of the page, and solid once you scroll. */
+body:has([data-head="photo"]) .site-head { transition: background-color 0.3s; }
+body:has([data-head="photo"]) .site-head:not([data-scrolled]) { background: transparent; }
+
+/* Photographs settle in as they arrive. Browsers without scroll timelines just show them. */
+@keyframes settle { from { opacity: 0.15; } }
+@supports (animation-timeline: view()) {
+  .reveal img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+}
 
 /* Dialogs: cart on the right, menu and search from the top. */
 dialog.sheet { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(30rem, 100vw); max-width: none; height: 100dvh; max-height: none; background: var(--color-salt); }

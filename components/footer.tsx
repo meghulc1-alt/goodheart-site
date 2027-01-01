@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { products } from "@/lib/products/index.ts";
 import { site } from "@/lib/site.ts";
-import { FactText, LongL, Wordmark } from "./ui";
+import { Region } from "./region";
+import { FactText, Wordmark } from "./ui";
 
 const groups: [string, [string, string][]][] = [
   ["Shop", [["All products", "/shop"], ...products.map((p): [string, string] => [p.fullName, `/products/${p.slug}`]), ["Categories", "/categories"]]],
@@ -16,9 +17,9 @@ export function Footer() {
     <footer className="bg-night text-salt">
       <div className="wrap border-t border-salt/25 pt-16 pb-10">
         <div className="grid gap-12 lg:grid-cols-[1fr_2.4fr]">
-          <div className="flex items-start justify-between lg:block">
+          <div>
             <Wordmark className="w-44" />
-            <LongL className="w-14 text-light lg:mt-16 lg:w-24" />
+            <div className="mt-10"><Region /></div>
           </div>
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
             {groups.map(([name, links]) => (

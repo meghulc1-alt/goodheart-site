@@ -23,6 +23,14 @@ export function Header() {
   const find = useRef<HTMLDialogElement>(null);
   const [q, setQ] = useState("");
   const hits = search(q, 6);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const check = () => setScrolled(scrollY > 60);
+    check();
+    addEventListener("scroll", check, { passive: true });
+    return () => removeEventListener("scroll", check);
+  }, []);
 
   useEffect(() => { menu.current?.close(); find.current?.close(); setQ(""); }, [path]);
   const shut = () => { menu.current?.close(); find.current?.close(); };
@@ -35,7 +43,7 @@ export function Header() {
           Preview build. Anything in <span className="mono">[brackets]</span> is waiting for confirmation, and no real orders are taken.
         </p>
       )}
-      <header className="site-head sticky top-0 z-40">
+      <header data-scrolled={scrolled || undefined} className="site-head sticky top-0 z-40">
         <div className="wrap flex min-h-[4.5rem] items-center justify-between gap-6">
           <Link href="/" aria-label="Longwave Health, home" className="py-3"><Wordmark className="w-36 md:w-44" /></Link>
           <nav aria-label="Main" className="hidden gap-8 nav:flex">
@@ -44,7 +52,7 @@ export function Header() {
             ))}
           </nav>
           <div className="-mr-3 flex items-center font-medium tracking-tight">
-            <button onClick={() => find.current?.showModal()} className="min-h-12 px-3 underline-offset-8 hover:underline">Search</button>
+            <button onClick={() => find.current?.showModal()} className="min-h-12 px-3 underline-offset-8 hover:underline max-sm:hidden">Search</button>
             <Link href="/account" className="hidden min-h-12 items-center px-3 underline-offset-8 hover:underline md:flex">Account</Link>
             <button onClick={open} className="min-h-12 px-3 underline-offset-8 hover:underline" aria-label={`Cart, ${count} ${count === 1 ? "item" : "items"}`}>
               Cart{ready && count > 0 && <span className="mono ml-1.5 inline-grid h-6 min-w-6 place-items-center bg-night px-1 text-sm text-salt outline outline-1 outline-current">{count}</span>}
@@ -64,6 +72,7 @@ export function Header() {
             {NAV.map(([name, href]) => <Link key={href} href={href} onClick={shut} className="d3 py-3">{name}</Link>)}
           </nav>
           <div className="mt-6 flex flex-wrap gap-x-7 gap-y-1 border-t-[1.5px] border-night pt-5">
+            <button type="button" onClick={() => { shut(); find.current?.showModal(); }} className="py-2 font-medium sm:hidden">Search</button>
             {[["Journal", "/journal"], ["Account", "/account"], ["Track an order", "/track-order"], ["Contact", "/contact"]].map(([n, h]) => <Link key={h} href={h} onClick={shut} className="py-2 font-medium">{n}</Link>)}
           </div>
         </div>
