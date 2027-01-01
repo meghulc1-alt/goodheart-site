@@ -33,15 +33,15 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 3. The ocean. Goes full width when a larger file arrives. */}
-      <section aria-labelledby="long" className="bg-sand">
-        <div className="grid items-stretch md:grid-cols-[1fr_minmax(0,46vw)]">
-          <div className="flex flex-col justify-center px-[clamp(1.25rem,4.2vw,4rem)] py-20 md:py-32">
-            <h2 id="long" className="h2 max-w-[9ch]">Health is a long game</h2>
-            <p className="lead mt-8 max-w-[25rem]">Short waves break near the shore. Long ones cross an ocean. What you eat, how you sleep and how you move work the same way, over years. A supplement is a small part of that.</p>
-            <p className="mt-8"><Link href="/about" className="link font-medium">Why we’re called Longwave</Link></p>
-          </div>
-          <div className="reveal relative aspect-[4/5] overflow-hidden max-md:order-first md:aspect-auto md:min-h-[57.5vw]"><Image src={photos.ocean.src} alt={photos.ocean.alt} fill quality={85} sizes="(min-width: 48rem) 46vw, 100vw" className="object-cover" /></div>
+      {/* 3. The ocean, edge to edge. The words sit in the sky. The bottom padding keeps them above the wave at every width. */}
+      <section aria-labelledby="long" className="relative isolate flex flex-col overflow-hidden bg-[#dbe2da] lg:min-h-[78vw]">
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-[130vw] [mask-image:linear-gradient(to_bottom,transparent,#000_16%)] md:h-[96vw] lg:h-[78vw] lg:[mask-image:linear-gradient(to_bottom,transparent,#000_7%)]">
+          <Image src={photos.ocean.src} alt={photos.ocean.alt} fill quality={85} sizes="(min-width: 48rem) 100vw, 110vw" className="object-cover object-top" />
+        </div>
+        <div className="wrap w-full pt-20 pb-[92vw] md:pt-28 md:pb-[58vw] lg:pb-[40vw]">
+          <h2 id="long" className="h2 max-w-[11ch] lg:text-[clamp(4rem,6.2vw,7.5rem)] lg:leading-[0.95]">Health is a long game</h2>
+          <p className="lead mt-6 max-w-[27rem] lg:mt-8">Short waves break near the shore. Long ones cross an ocean. What you eat, how you sleep and how you move work the same way, over years. A supplement is a small part of that.</p>
+          <p className="mt-6 lg:mt-8"><Link href="/about" className="link font-medium">Why we’re called Longwave</Link></p>
         </div>
       </section>
 
