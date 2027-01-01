@@ -17,8 +17,8 @@ export default function Home() {
       <section data-head="clear" className="relative -mt-[4.5rem] overflow-clip bg-ivory pt-[4.5rem]">
         <div className="wrap relative lg:flex lg:min-h-[max(41rem,calc(100svh-7.5rem))] lg:flex-col lg:justify-end">
           <div className="relative z-10 pt-8 lg:pointer-events-none lg:absolute lg:top-[clamp(2.5rem,9svh,6.5rem)] lg:pt-0">
-            <h1 className="d0 text-[clamp(3rem,6.7vw,7.25rem)]"><span className="rise"><span>Supplements</span></span><span className="rise"><span style={{ "--i": 1 } as React.CSSProperties}>that show</span></span><span className="rise"><span style={{ "--i": 2 } as React.CSSProperties}>their working.</span></span></h1>
-            <p className="lead mt-5 max-w-[24rem] lg:mt-8">One main ingredient. The amount on the front. The evidence written down, gaps included.</p>
+            <h1 className="d0 text-[clamp(2.9rem,5.6vw,6.2rem)]"><span className="rise"><span>A higher standard</span></span><span className="rise"><span style={{ "--i": 1 } as React.CSSProperties}>for everyday</span></span><span className="rise"><span style={{ "--i": 2 } as React.CSSProperties}>health.</span></span></h1>
+            <p className="lead mt-5 lg:mt-8"><span className="block">Thoughtfully formulated. </span><span className="block">Precisely disclosed. </span><span className="block">Grounded in science.</span></p>
             <div className="pointer-events-auto mt-8 flex w-fit flex-wrap items-center gap-x-7 gap-y-3 max-lg:hidden"><a href="#natto" className="btn btn-ink">Explore the products</a><Link href="/approach" className="link py-2 font-medium">How we decide</Link></div>
           </div>
           <div className={`mx-auto mt-10 w-[116%] max-w-[44rem] max-lg:-ml-[8%] sm:max-lg:mx-auto sm:max-lg:w-full lg:mt-20 lg:mr-0 lg:ml-auto lg:max-w-none ${SIZE}`}><Arch /></div>

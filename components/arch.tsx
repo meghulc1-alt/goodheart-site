@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getProduct, products } from "@/lib/products/index.ts";
 import { Carton } from "./carton";
-import { Price } from "./ui";
 
 /**
  * The opening picture. Both packs stand on one line, which dips once and runs on as a long arch behind them.
@@ -31,7 +30,6 @@ export function ArchLabels() {
           <Link href={`/products/${p.slug}`} className="group block py-1">
             <span className="d3 block underline-offset-4 group-hover:underline group-hover:decoration-1">{p.name}</span>
             <span className="small mt-1 block text-ink/75">{p.ingredient}, {p.strength.value?.replace(/ per .*/, "")}</span>
-            <span className="small block text-ink/75"><Price p={p} /></span>
           </Link>
         </li>
       ))}
