@@ -45,7 +45,7 @@ Then run `npm run packs` to redraw the packs with the new facts.
 3. Have a lawyer check the privacy, terms and returns pages.
 4. In Vercel, add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`. Then mark a country as `live` in `lib/regions.ts`. Payments switch on once the keys and every FSSAI licence number are set. They charge in rupees only.
 5. Update the payment and testing answers in `app/faq/page.tsx`.
-6. In Vercel, set `NEXT_PUBLIC_SITE_URL` to the final domain, and `NEXT_PUBLIC_PREVIEW` to `off`. This removes the preview strip and lets search engines in.
+6. The site lives at longwavehealth.com (DNS at GoDaddy, hosting at Vercel). To launch, set `NEXT_PUBLIC_PREVIEW` to `off` in Vercel. This removes the preview strip and lets search engines in.
 
 Paid orders appear in the Razorpay dashboard with the items and delivery address in the order notes. Order emails, courier tracking, stock counts and customer sign-in need a store system, such as Shopify, and are not built.
 

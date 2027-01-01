@@ -6,7 +6,7 @@ import type { Fact } from "./products/types.ts";
  */
 export const site = {
   name: "Longwave Health",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://goodheart-site.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://longwavehealth.com",
   line: "Go the distance.",
   description: "Daily health supplements with one ingredient each, the amount on the front, and the evidence written down.",
 
