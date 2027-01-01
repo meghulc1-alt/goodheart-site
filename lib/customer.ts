@@ -1,4 +1,8 @@
+import { getRegion } from "./regions.ts";
+
+/** `state` and `pin` hold whatever the chosen country calls them: an emirate, a county, a ZIP code. */
 export type Customer = {
+  country: string;
   name: string;
   email: string;
   phone: string;
@@ -7,28 +11,28 @@ export type Customer = {
   state: string;
   pin: string;
 };
-export const emptyCustomer: Customer = { name: "", email: "", phone: "", address: "", city: "", state: "", pin: "" };
+export const emptyCustomer: Customer = { country: "IN", name: "", email: "", phone: "", address: "", city: "", state: "", pin: "" };
 
-export const STATES = [
-  "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar", "Chandigarh", "Chhattisgarh",
-  "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir",
-  "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya",
-  "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana", "Tripura",
-  "Uttar Pradesh", "Uttarakhand", "West Bengal",
-];
-
-/** Accepts +91, 0 or spaces in front, returns the ten digits. */
-export const phoneDigits = (s: string) => s.replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, "");
+/** Accepts the country code, a leading 0 or spaces, and returns the local digits. */
+export function phoneDigits(s: string, country = "IN") {
+  const { dial, ok } = getRegion(country).phone;
+  const d = s.replace(/\D/g, "").replace(/^00/, "");
+  const tries = [d, d.replace(/^0/, ""), d.startsWith(dial) ? d.slice(dial.length).replace(/^0/, "") : d];
+  return tries.find((t) => ok.test(t)) ?? d;
+}
+export const fullPhone = (c: Customer) => `+${getRegion(c.country).phone.dial} ${phoneDigits(c.phone, c.country)}`;
 
 export function validateCustomer(c: Customer): Partial<Record<keyof Customer, string>> {
+  const r = getRegion(c.country);
   const e: Partial<Record<keyof Customer, string>> = {};
+  if (r.code !== c.country) e.country = "Choose a country from the list.";
   if (c.name.trim().length < 2) e.name = "Enter your full name.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.email.trim())) e.email = "Enter an email address, like name@example.com.";
-  if (!/^[6-9]\d{9}$/.test(phoneDigits(c.phone))) e.phone = "Enter a 10-digit Indian mobile number.";
-  if (c.address.trim().length < 8) e.address = "Enter your house number, street and area.";
+  if (!r.phone.ok.test(phoneDigits(c.phone, r.code))) e.phone = `Enter a mobile number for ${r.name}. ${r.phone.hint}.`;
+  if (c.address.trim().length < 6) e.address = "Enter your building, street and area.";
   if (c.city.trim().length < 2) e.city = "Enter your town or city.";
-  if (!STATES.includes(c.state)) e.state = "Choose your state.";
-  if (!/^[1-9]\d{5}$/.test(c.pin.trim())) e.pin = "Enter a 6-digit PIN code.";
+  if (r.area.required && !(r.area.options ? r.area.options.includes(c.state) : c.state.trim())) e.state = `Choose your ${r.area.label!.toLowerCase()}.`;
+  if (r.post.label && !r.post.ok.test(c.pin.trim())) e.pin = r.post.error;
   return e;
 }
 

@@ -8,7 +8,6 @@ import { site } from "@/lib/site.ts";
 import "./globals.css";
 
 const instrument = localFont({ src: "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2", weight: "400 700", variable: "--font-instrument", display: "swap" });
-const mono = localFont({ src: "../node_modules/@fontsource/dm-mono/files/dm-mono-latin-400-normal.woff2", weight: "400", variable: "--font-dm", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -18,11 +17,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
   robots: site.preview ? { index: false, follow: false } : undefined,
 };
-export const viewport: Viewport = { themeColor: "#F2B690" };
+export const viewport: Viewport = { themeColor: "#F6F2EC" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN" className={`${instrument.variable} ${mono.variable}`} data-scroll-behavior="smooth">
+    <html lang="en-IN" className={`${instrument.variable}`} data-scroll-behavior="smooth">
       <body className="font-sans">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-night focus:p-3 focus:text-salt">Skip to content</a>
         <CartProvider>

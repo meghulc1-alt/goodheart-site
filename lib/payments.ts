@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { products } from "./products/index.ts";
+import { liveRegions } from "./regions.ts";
 import { site } from "./site.ts";
 
 /**
@@ -9,12 +10,14 @@ import { site } from "./site.ts";
  *   1. RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are set in Vercel
  *   2. every product on sale has a price
  *   3. the delivery charge is set in lib/site.ts
+ *   4. at least one country is live in lib/regions.ts
  */
 export const keyId = process.env.RAZORPAY_KEY_ID ?? "";
 const secret = process.env.RAZORPAY_KEY_SECRET ?? "";
 
 export const paymentsLive = () =>
   Boolean(keyId && secret) &&
+  liveRegions.length > 0 &&
   site.delivery.feePaise.value !== null &&
   products.filter((p) => p.inStock).every((p) => p.pricePaise.value !== null);
 

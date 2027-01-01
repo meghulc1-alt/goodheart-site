@@ -20,26 +20,25 @@ export default async function EvidencePage({ params }: P) {
   if (!p) notFound();
   return (
     <>
-      <style>{`.site-head{background:${p.colour.ground}!important}`}</style>
-      <section style={{ background: p.colour.ground }}>
-        <div className="wrap py-12 md:py-16">
-          <p className="mono">{p.code}</p>
-          <h1 className="d2 mt-3">{p.fullName}</h1>
-          <dl className="mt-8 grid max-w-[52rem] gap-x-8 gap-y-4 sm:grid-cols-3">
-            <div><dt className="small">Ingredient</dt><dd className="font-medium">{p.ingredient}</dd></div>
-            <div><dt className="small">Strength</dt><dd><FactText fact={p.strength} /></dd></div>
-            <div><dt className="small">Allergens</dt><dd className="font-medium">Contains {p.contains.join(", ").toLowerCase()}</dd></div>
+      <section className="bg-sand">
+        <div className="wrap py-14 md:py-20">
+          <p className="note">Evidence for {p.code}</p>
+          <h1 className="d1 mt-4">{p.fullName}</h1>
+          <dl className="mt-10 grid max-w-[52rem] gap-x-8 gap-y-5 sm:grid-cols-3">
+            <div><dt className="note">Ingredient</dt><dd>{p.ingredient}</dd></div>
+            <div><dt className="note">Strength</dt><dd><FactText fact={p.strength} /></dd></div>
+            <div><dt className="note">Allergens</dt><dd>Contains {p.contains.join(", ").toLowerCase()}</dd></div>
           </dl>
-          <p className="mt-8 max-w-[44rem] border-2 border-night px-5 py-4"><strong className="font-semibold">Read first.</strong> {p.readFirst}</p>
+          <p className="mt-10 max-w-[44rem] border-t border-night pt-5"><strong className="font-medium">Read first.</strong> {p.readFirst}</p>
         </div>
       </section>
-      <div className="wrap py-16">
-        <h2 className="d3 mb-3">{p.evidence.headline}</h2>
-        <p className="mb-10 max-w-[38rem]">The studies below tested {p.ingredient.toLowerCase()}, not this finished product.</p>
+      <div className="wrap py-20">
+        <h2 className="d2 mb-5">{p.evidence.headline}</h2>
+        <p className="lead mb-16 max-w-[38rem]">The studies below tested {p.ingredient.toLowerCase()}, not this finished product.</p>
         <KnownList evidence={p.evidence} />
-        <h2 className="d3 mt-16 mb-5">The studies</h2>
+        <h2 className="d2 mt-24 mb-8">The studies</h2>
         <StudyList ids={p.evidence.studies} />
-        <h2 className="d3 mt-16 mb-5">Documents</h2>
+        <h2 className="d2 mt-24 mb-8">Documents</h2>
         <Documents only={p.slug} />
         <div className="mt-12 flex flex-wrap gap-3"><Link href={`/products/${p.slug}`} className="btn btn-night">View product</Link><Link href="/contact" className="btn btn-line">Report a concern</Link></div>
       </div>

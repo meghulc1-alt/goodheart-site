@@ -47,7 +47,7 @@ export const natto: Product = {
     "Not for anyone who is pregnant, breastfeeding or under 18.",
     "Having surgery or dental work? Tell the team that you take nattokinase, and ask when to stop.",
     "Stop and get medical help if you notice unusual bruising, bleeding that won’t stop, black stools or a sudden severe headache.",
-    "It is not a clot treatment. For a suspected heart attack or stroke, call 112.",
+    "It is not a clot treatment. For a suspected heart attack or stroke, call your local emergency number (112 in India).",
   ],
   safetyQuestions: [
     {
@@ -91,8 +91,6 @@ export const natto: Product = {
         "Natto is a traditional Japanese food. Cooked soybeans are fermented with a bacterium called Bacillus subtilis until they grow a coat of fine, sticky threads.",
         "People eat it over rice, usually in the morning. It smells strong, and many people never get used to it.",
       ],
-      figure: "natto-threads",
-      tone: "ground",
     },
     {
       id: "what-is-nattokinase",
@@ -102,8 +100,6 @@ export const natto: Product = {
         "Nattokinase is a protein of 275 amino acids that the bacterium makes as natto ferments. It was first described in 1987.",
         "It is an enzyme, which means it does a job on other molecules. In the laboratory, it cuts fibrin, the mesh of protein that holds a blood clot together.",
       ],
-      figure: "fibrin",
-      tone: "salt",
       sources: ["chen-2022"],
     },
     {
@@ -115,7 +111,6 @@ export const natto: Product = {
         "Milligrams can’t tell you that. Two powders can weigh the same and do very different amounts of work, so the number to look for on a nattokinase pack is FU.",
       ],
       figure: "fu-field",
-      tone: "night",
     },
   ],
   evidence: {

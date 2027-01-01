@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { checkSafety, cleanItems, toLines, totals, type Answers } from "@/lib/cart.ts";
-import { emptyCustomer, phoneDigits, validateCustomer, type Customer } from "@/lib/customer.ts";
+import { emptyCustomer, fullPhone, validateCustomer, type Customer } from "@/lib/customer.ts";
 import { createOrder, keyId, paymentsLive } from "@/lib/payments.ts";
+import { getRegion } from "@/lib/regions.ts";
 import { site } from "@/lib/site.ts";
 
 const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
@@ -18,14 +19,15 @@ export async function POST(req: Request) {
   }
 
   const lines = toLines(cleanItems(body.items));
-  if (!lines.length) return bad("Your cart is empty.");
-  if (lines.some((l) => !l.product.inStock)) return bad("Something in your cart is out of stock.", 409);
+  if (!lines.length) return bad("Your bag is empty.");
+  if (lines.some((l) => !l.product.inStock)) return bad("Something in your bag is out of stock.", 409);
 
   const customer = Object.fromEntries(
     Object.keys(emptyCustomer).map((k) => [k, String(body.customer?.[k as keyof Customer] ?? "").slice(0, 240)]),
   ) as Customer;
   const errors = validateCustomer(customer);
   if (Object.keys(errors).length) return NextResponse.json({ error: "Check your delivery details.", errors }, { status: 422 });
+  if (!getRegion(customer.country).live) return bad(`We don’t deliver to ${getRegion(customer.country).name} yet.`, 409);
   if (!checkSafety(lines, body.answers ?? {}).clear) return bad("Answer the health questions first.", 422);
 
   const { total } = totals(lines, site.delivery.feePaise.value);
@@ -36,10 +38,10 @@ export async function POST(req: Request) {
     const order = await createOrder(total, ref, {
       items: lines.map((l) => `${l.product.code} x${l.qty}`).join(", "),
       name: customer.name,
-      phone: phoneDigits(customer.phone),
+      phone: fullPhone(customer),
       email: customer.email,
       address: customer.address,
-      place: `${customer.city}, ${customer.state} ${customer.pin}`,
+      place: [customer.city, customer.state, customer.pin, getRegion(customer.country).name].filter(Boolean).join(", "),
     });
     return NextResponse.json({ ref, orderId: order.id, amount: order.amount, keyId });
   } catch {

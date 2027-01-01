@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { AddToCart } from "@/components/cart";
 import { Known } from "@/components/known";
+import { ProductCard } from "@/components/product";
 import { pillars } from "@/components/standard";
-import { Price } from "@/components/ui";
 import { posts } from "@/lib/journal.ts";
 import { photos } from "@/lib/photos.ts";
 import { packImage, products } from "@/lib/products/index.ts";
@@ -29,17 +28,7 @@ export default function Home() {
         <div className="wrap">
           <h2 id="range" className="h2 max-w-[13ch]">Two products, each sold on its own</h2>
           <div className="mt-16 grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-20 md:mt-24 md:grid-cols-2">
-            {products.map((p) => (
-              <article key={p.slug}>
-                <Link href={`/products/${p.slug}`} className="reveal relative block aspect-[4/5] overflow-hidden" style={{ background: p.colour.ground }} aria-label={`View ${p.fullName}`}>
-                  <Image src={packImage(p, "hero")} alt={`${p.fullName} carton. Pack design concept.`} fill quality={85} sizes="(min-width: 48rem) 46vw, 92vw" className="object-contain object-bottom px-[9%] pt-[12%] pb-[9%]" />
-                </Link>
-                <div className="mt-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"><h3 className="text-2xl tracking-tight"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><p><Price fact={p.pricePaise} /></p></div>
-                <p className="mt-2 max-w-[28rem]">{p.summary}</p>
-                <p className="small mt-4 max-w-[30rem] text-night/75">{p.readFirst}</p>
-                <div className="mt-7"><AddToCart slug={p.slug} name={p.fullName} /></div>
-              </article>
-            ))}
+            {products.map((p) => <ProductCard key={p.slug} p={p} />)}
           </div>
         </div>
       </section>

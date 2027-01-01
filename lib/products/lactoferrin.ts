@@ -77,7 +77,6 @@ export const lactoferrin: Product = {
         "Lactoferrin was first found in cow’s milk in 1939, and purified in the 1960s. The name joins the Latin words for milk and iron.",
         "Your own body makes it too. It belongs to the same family as transferrin, the protein that carries iron in blood.",
       ],
-      tone: "ground",
       sources: ["ashraf-2023"],
     },
     {
@@ -89,7 +88,6 @@ export const lactoferrin: Product = {
         "One review gives about 2 to 5 mg in each millilitre of cow’s colostrum, and about 0.1 to 0.3 mg in ordinary cow’s milk. Figures vary between sources.",
       ],
       figure: "milk-bars",
-      tone: "salt",
       sources: ["ashraf-2023"],
     },
     {
@@ -101,7 +99,6 @@ export const lactoferrin: Product = {
         "Each lobe has a cleft with room for one iron atom. When iron arrives, the lobe closes around it.",
       ],
       figure: "two-lobes",
-      tone: "night",
       sources: ["ianiro-2023"],
     },
     {
@@ -112,8 +109,6 @@ export const lactoferrin: Product = {
         "Lactoferrin binds iron tightly, and reviews report that it keeps hold even when its surroundings turn acidic.",
         "That makes it an iron-binding protein. It does not make it a source of iron, and it should not be taken to treat low iron.",
       ],
-      figure: "iron-grip",
-      tone: "salt",
       sources: ["kowalczyk-2022"],
     },
   ],

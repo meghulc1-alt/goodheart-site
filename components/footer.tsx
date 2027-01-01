@@ -24,7 +24,7 @@ export function Footer() {
           <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-4">
             {groups.map(([name, links]) => (
               <nav key={name} aria-label={name}>
-                <h2 className="text-[1.0625rem] font-semibold tracking-tight">{name}</h2>
+                <h2 className="text-[1.0625rem] font-medium tracking-tight">{name}</h2>
                 <ul className="mt-3">
                   {links.map(([t, h]) => <li key={h}><Link href={h} className="block py-1.5 text-salt/85 underline-offset-4 hover:text-salt hover:underline">{t}</Link></li>)}
                 </ul>

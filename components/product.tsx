@@ -7,54 +7,36 @@ import { activeCategories, packImage, products, type Product } from "@/lib/produ
 import { site } from "@/lib/site.ts";
 import { AddToCart, Quantity, useCart } from "./cart";
 import { FactText, Price } from "./ui";
-import { Wave } from "./wave";
 
 
-/** A full panel in the product's colour. The same card is used on the home page, the shop and category pages. */
-export function ProductPanel({ p, priority = false }: { p: Product; priority?: boolean }) {
+/** One product: its pack on its own colour, with a few quiet lines under it. Used on the home page, the shop and category pages. */
+export function ProductCard({ p, priority = false }: { p: Product; priority?: boolean }) {
   return (
-    <article className="relative flex flex-col overflow-hidden" style={{ background: p.colour.ground }}>
-      <Link href={`/products/${p.slug}`} className="group relative block aspect-[1/1.02] overflow-hidden sm:aspect-[1.1/1]" aria-label={p.fullName}>
-        <span className="absolute inset-x-0 inset-y-[6%]"><Wave waves={p.waves * 1.3} color={p.colour.line} lines={22} swing={0.07} weight={2} /></span>
-        <Image src={packImage(p, "hero")} alt={`Design concept for the ${p.fullName} carton`} fill priority={priority} sizes="(min-width: 64rem) 50vw, 100vw" quality={85} className="object-contain object-bottom transition-transform duration-700 ease-out group-hover:-translate-y-2" />
+    <article>
+      <Link href={`/products/${p.slug}`} className="reveal relative block aspect-[4/5] overflow-hidden" style={{ background: p.colour.ground }} aria-label={`View ${p.fullName}`}>
+        <Image src={packImage(p, "hero")} alt={`${p.fullName} carton. Pack design concept.`} fill priority={priority} quality={85} sizes="(min-width: 48rem) 46vw, 92vw" className="object-contain object-bottom px-[9%] pt-[12%] pb-[9%]" />
       </Link>
-      <div className="relative flex flex-1 flex-col px-[clamp(1.25rem,4.2vw,4rem)] pt-7 pb-10">
-        <div className="flex items-baseline justify-between gap-4">
-          <h3 className="d3"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3>
-          <span className="mono">{p.code}</span>
-        </div>
-        <p className="lead mt-3 max-w-[30rem]">{p.summary}</p>
-        <dl className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
-          <div><dt className="small">Ingredient</dt><dd className="font-medium">{p.ingredient}</dd></div>
-          <div><dt className="small">Strength</dt><dd><FactText fact={p.strength} /></dd></div>
-        </dl>
-        <p className="small mt-5 max-w-[34rem] border-t-[1.5px] border-night/70 pt-3"><strong className="font-semibold">Read first.</strong> {p.readFirst}</p>
-        <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-4 pt-7">
-          <AddToCart slug={p.slug} name={p.fullName} />
-          <Link href={`/products/${p.slug}`} className="link font-medium">View product</Link>
-          <p className="font-medium sm:ml-auto"><Price fact={p.pricePaise} /></p>
-        </div>
-      </div>
+      <div className="mt-7 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1"><h3 className="d3"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><p><Price fact={p.pricePaise} /></p></div>
+      <p className="mt-2 max-w-[28rem]">{p.summary}</p>
+      <p className="note mt-4 max-w-[30rem]">{p.readFirst}</p>
+      <div className="mt-7"><AddToCart slug={p.slug} name={p.fullName} /></div>
     </article>
   );
 }
 
-const VIEWS = [["hero", "Angle"], ["front", "Front"], ["back", "Back"], ["still", "Close up"]] as const;
+const VIEWS = [["hero", "at an angle"], ["front", "from the front"], ["back", "from the back"]] as const;
+/** Stacked pictures on a large screen, a swipeable row on a phone. */
 export function Gallery({ p }: { p: Product }) {
-  const [view, setView] = useState<(typeof VIEWS)[number][0]>("hero");
-  const still = view === "still";
   return (
-    <div className="relative flex h-full min-h-[30rem] flex-col overflow-hidden lg:min-h-[44rem]" style={{ background: p.colour.ground }}>
-      <div className="absolute inset-x-0 inset-y-[3%]"><Wave waves={p.waves} color={p.colour.line} lines={26} swing={0.09} weight={2.5} /></div>
-      <div className="relative flex-1">
-        <Image key={view} src={packImage(p, view)} alt={`${p.fullName} carton, ${VIEWS.find((v) => v[0] === view)![1].toLowerCase()} view. Design concept.`} fill priority quality={85} sizes="(min-width: 64rem) 55vw, 100vw" className={still ? "object-cover object-right" : "object-contain object-bottom"} />
+    <div>
+      <div tabIndex={0} role="group" aria-label={`Pictures of ${p.fullName}`} className="scroller grid snap-x snap-mandatory auto-cols-[88%] grid-flow-col gap-2 md:grid-flow-row md:auto-cols-auto md:grid-cols-2 md:gap-4">
+        {VIEWS.map(([v, how], i) => (
+          <div key={v} className={`relative aspect-[4/5] snap-center ${i === 0 ? "md:col-span-2" : ""}`} style={{ background: p.colour.ground }}>
+            <Image src={packImage(p, v)} alt={`${p.fullName} carton ${how}`} fill priority={i === 0} quality={85} sizes={i === 0 ? "(min-width: 64rem) 55vw, 90vw" : "(min-width: 64rem) 28vw, 90vw"} className="object-contain object-bottom px-[9%] pt-[10%] pb-[8%]" />
+          </div>
+        ))}
       </div>
-      <div className="relative flex flex-wrap items-center justify-between gap-x-6 px-5 py-3 md:px-8" style={{ background: p.colour.ground }}>
-        <div role="group" aria-label="Pack views" className="flex flex-wrap gap-x-5">
-          {VIEWS.map(([v, name]) => <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)} className="min-h-11 font-medium underline-offset-8 hover:underline aria-pressed:underline aria-pressed:decoration-[3px]">{name}</button>)}
-        </div>
-        <span className="small">Pack design concept</span>
-      </div>
+      <p className="note mt-3 max-md:px-[clamp(1.25rem,4.2vw,4rem)]">Pack design concept</p>
     </div>
   );
 }
@@ -71,16 +53,16 @@ export function BuyBox({ p, heading = false }: { p: Product; heading?: boolean }
   ];
   return (
     <div>
-      {heading && <h2 className="d3 mb-6">{p.fullName}</h2>}
+      {heading && <h2 className="d2 mb-8">{p.fullName}</h2>}
       <dl className="rows">
-        {facts.map(([k, v]) => <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 py-2.5"><dt>{k}</dt><dd className="text-right">{v}</dd></div>)}
+        {facts.map(([k, v]) => <div key={k} className="grid grid-cols-[7rem_1fr] gap-4 py-3.5"><dt className="text-night/75">{k}</dt><dd className="text-right">{v}</dd></div>)}
       </dl>
-      <p className="mt-6 text-2xl font-medium tracking-tight"><Price fact={p.pricePaise} /></p>
-      <p className="small mt-1">One-time purchase. All taxes included.</p>
-      <div className="mt-5 flex flex-wrap gap-3">
+      <p className="mt-8 text-xl font-medium"><Price fact={p.pricePaise} /></p>
+      <p className="note mt-1">One-time purchase. All taxes included.</p>
+      <div className="mt-6 flex flex-wrap gap-3">
         <Quantity value={qty} onChange={setQty} name={p.fullName} />
         <button type="button" disabled={!p.inStock} onClick={() => add(p.slug, qty)} className="btn btn-night flex-1">
-          {!p.inStock ? "Out of stock" : price === null ? "Add to cart" : `Add to cart, ${rupees(price * qty)}`}
+          {!p.inStock ? "Out of stock" : price === null ? "Add to bag" : `Add to bag, ${rupees(price * qty)}`}
         </button>
       </div>
     </div>
@@ -105,7 +87,7 @@ export function StickyBuy({ p }: { p: Product }) {
   return (
     <>
       <div ref={mark} />
-      <div inert={!on} className={`fixed inset-x-0 bottom-0 z-30 border-t-[1.5px] border-night bg-salt transition-transform duration-300 ${on ? "" : "translate-y-full"}`}>
+      <div inert={!on} className={`fixed inset-x-0 bottom-0 z-30 border-t border-night/15 bg-salt transition-transform duration-300 ${on ? "" : "translate-y-full"}`}>
         <div className="wrap flex items-center justify-between gap-5 py-3">
           <p className="min-w-0"><span className="block truncate font-medium">{p.fullName}</span><span className="small"><Price fact={p.pricePaise} /></span></p>
           <AddToCart slug={p.slug} name={p.fullName} />
@@ -150,12 +132,12 @@ export function ShopGrid() {
       : sort === "price" ? (a.pricePaise.value ?? 0) - (b.pricePaise.value ?? 0)
       : a.code.localeCompare(b.code));
   const filtered = Boolean(cat || type || avoid.length);
-  const pick = "h-12 w-full border-[1.5px] border-night bg-salt px-3";
+  const pick = "h-12 w-full border border-[#9c9a8e] bg-white px-3 text-base";
 
   return (
     <>
-      <div className="wrap pb-8">
-        <div className="grid grid-cols-2 items-end gap-x-5 gap-y-5 border-t-[1.5px] border-night pt-6 md:grid-cols-[1.4fr_1fr_1.3fr_1fr]">
+      <div className="wrap pb-14">
+        <div className="grid grid-cols-2 items-end gap-x-5 gap-y-5 border-t border-night/15 pt-8 md:grid-cols-[1.4fr_1fr_1.3fr_1fr]">
           <label className="small">Category
             <select className={`${pick} mt-1`} value={cat} onChange={(e) => change({ cat: e.target.value })}>
               <option value="">All categories</option>
@@ -172,7 +154,7 @@ export function ShopGrid() {
             <legend>Leave out products with</legend>
             <div className="mt-1 flex h-12 items-center gap-5">
               {allergens.map((a) => (
-                <label key={a} className="flex min-h-11 items-center gap-2 text-[1.0625rem]">
+                <label key={a} className="flex min-h-11 items-center gap-2 text-base">
                   <input type="checkbox" className="size-5 accent-night" checked={avoid.includes(a)} onChange={(e) => change({ avoid: e.target.checked ? [...avoid, a] : avoid.filter((x) => x !== a) })} />{a}
                 </label>
               ))}
@@ -192,7 +174,7 @@ export function ShopGrid() {
         </div>
       </div>
       {list.length ? (
-        <div className={`grid ${list.length > 1 ? "lg:grid-cols-2" : ""}`}>{list.map((p, i) => <ProductPanel key={p.slug} p={p} priority={i < 2} />)}</div>
+        <div className="wrap grid gap-x-[clamp(1.5rem,3vw,3rem)] gap-y-20 pb-36 md:grid-cols-2">{list.map((p, i) => <ProductCard key={p.slug} p={p} priority={i < 2} />)}</div>
       ) : (
         <div className="wrap pb-24"><p className="d3 max-w-[20ch]">No products match those filters.</p><button type="button" className="btn btn-night mt-7" onClick={() => change({ cat: "", type: "", avoid: [] })}>Clear filters</button></div>
       )}

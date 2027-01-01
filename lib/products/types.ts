@@ -5,13 +5,7 @@
  */
 export type Fact<T = string> = { value: T | null; pending: string };
 
-export type FigureId =
-  | "natto-threads"
-  | "fibrin"
-  | "fu-field"
-  | "two-lobes"
-  | "iron-grip"
-  | "milk-bars";
+export type FigureId = "fu-field" | "two-lobes" | "milk-bars";
 
 export type Chapter = {
   id: string;
@@ -19,9 +13,8 @@ export type Chapter = {
   nav: string;
   title: string;
   body: string[];
+  /** A drawing, only where it explains more than words do. */
   figure?: FigureId;
-  /** "ground" uses the product colour, "night" the dark ground, "salt" the page ground. */
-  tone: "ground" | "night" | "salt";
   /** Keys from lib/science.ts */
   sources?: string[];
 };

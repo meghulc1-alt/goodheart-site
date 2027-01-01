@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { addItem, checkSafety, cleanItems, rupees, setQty, toLines, totals } from "../lib/cart.ts";
 import { emptyCustomer, phoneDigits, validateCustomer } from "../lib/customer.ts";
 import { activeCategories, products, productsIn } from "../lib/products/index.ts";
+import { regions } from "../lib/regions.ts";
 import { search } from "../lib/search.ts";
 import { getStudy, ingredients } from "../lib/science.ts";
 
@@ -41,6 +42,16 @@ test("Indian addresses", () => {
   assert.deepEqual(validateCustomer(ok), {});
   assert.ok(validateCustomer({ ...ok, pin: "011001" }).pin);
   assert.ok(validateCustomer({ ...ok, phone: "12345" }).phone);
+});
+test("addresses adapt to the country", () => {
+  const base = { ...emptyCustomer, name: "Test Person", email: "a@b.co", address: "12 High Street", city: "Town" };
+  assert.deepEqual(validateCustomer({ ...base, country: "GB", phone: "07700 900123", state: "", pin: "sw1a 1aa" }), {});
+  assert.deepEqual(validateCustomer({ ...base, country: "AE", phone: "+971 50 123 4567", state: "Dubai", pin: "" }), {});
+  assert.deepEqual(validateCustomer({ ...base, country: "US", phone: "(212) 555-0123", state: "New York", pin: "10001" }), {});
+  assert.ok(validateCustomer({ ...base, country: "US", phone: "212 555 0123", state: "Karnataka", pin: "1000" }).state);
+  assert.ok(validateCustomer({ ...base, country: "XX", phone: "1", state: "", pin: "" }).country);
+  assert.equal(phoneDigits("+44 7700 900123", "GB"), "7700900123");
+  assert.ok(regions.every((r) => r.live === false)); // change this line on the day a country goes live
 });
 test("search finds products, allergens and studies", () => {
   assert.equal(search("natto")[0].title, "Longwave Natto");
