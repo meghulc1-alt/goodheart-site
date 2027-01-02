@@ -18,7 +18,7 @@ export function ProductCard({ p, priority = false }: { p: Product; priority?: bo
   return (
     <article className="flex flex-col">
       <Link href={`/products/${p.slug}`} className="block" aria-label={`View ${p.fullName}`}>
-        <Stage slug={p.slug} className="aspect-[4/4.4]"><div className="absolute bottom-[9%] left-1/2 w-[64%] -translate-x-1/2"><Carton p={p} turn={p.slug === "natto" ? -24 : -46} sway={3} scroll={18} hover={p.slug === "natto" ? -28 : 28} priority={priority} /></div></Stage>
+        <Stage slug={p.slug} className="aspect-[4/4.4]"><div className="absolute bottom-[9%] left-1/2 w-[64%] -translate-x-1/2"><Carton p={p} turn={p.slug === "natto" ? -24 : -46} scroll={18} hover={p.slug === "natto" ? -28 : 28} priority={priority} /></div></Stage>
       </Link>
       <div className="mt-6 flex items-baseline justify-between gap-6"><h3 className="d2 text-[clamp(2rem,3.1vw,3rem)]"><Link href={`/products/${p.slug}`}>{p.fullName}</Link></h3><span className="note shrink-0">{p.code}</span></div>
       <p className="lead mt-2 max-w-[27rem] md:min-h-[2lh]">{p.summary}</p>
@@ -131,18 +131,17 @@ export function StickyBuy({ p }: { p: Product }) {
   useEffect(() => {
     setBody(document.body);
     const end = document.getElementById("footer");
-    const check = () => {
-      const past = (mark.current?.getBoundingClientRect().top ?? 1) < 0;
-      const r = end?.getBoundingClientRect();
-      setOn(past && !(r && r.top < innerHeight && r.bottom > 0) && !(r && r.bottom < 0));
-    };
-    check();
-    addEventListener("scroll", check, { passive: true });
-    return () => removeEventListener("scroll", check);
+    let past = false, done = false;
+    // The window is stretched downwards for the first one, so it only reports the mark leaving over the top, however fast.
+    const button = new IntersectionObserver(([e]) => { past = !e.isIntersecting; setOn(past && !done); }, { rootMargin: "0px 0px 100000px" });
+    const foot = new IntersectionObserver(([e]) => { done = e.isIntersecting; setOn(past && !done); });
+    button.observe(mark.current!);
+    if (end) foot.observe(end);
+    return () => { button.disconnect(); foot.disconnect(); };
   }, []);
   return (
     <>
-      <div ref={mark} />
+      <div ref={mark} className="h-px" />
       {/* Placed on the page itself, so nothing further down can cover it. */}
       {body && createPortal(<div inert={!on} className={`fixed inset-x-0 bottom-0 z-30 border-t border-ink/15 bg-ivory transition-transform duration-300 ${on ? "" : "translate-y-full"}`}>
         <div className="wrap flex items-center justify-between gap-5 py-3">

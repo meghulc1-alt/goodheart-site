@@ -116,6 +116,8 @@
 .site-head { background: var(--color-ivory); }
 
 /* Over a dark first screen the header is clear and pale, then solid once you scroll. */
+/* The header is always in view, so reaching it by keyboard should not move the page. */
+.site-head :is(a, button) { scroll-margin-top: -8.5rem; }
 .site-head { transition: background-color 0.35s, color 0.35s; }
 body:has([data-head="clear"]) .site-head:not([data-scrolled]) { background: transparent; }
 body:has([data-head="dark"]) .site-head:not([data-scrolled]) { background: transparent; color: var(--color-ivory); }
@@ -133,11 +135,11 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
 
 /* ---- Motion. One idea: a line that takes its time. ---- */
 
-/* The line draws itself once, then a slow light travels along it. */
+/* The line draws itself once, then a slow light travels along it, once. */
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes travel { from { stroke-dashoffset: 1.06; } to { stroke-dashoffset: 0; } }
 .line-draw { stroke-dasharray: 1; animation: draw 2.6s var(--ease-long) both; }
-.line-light { stroke-dasharray: 0.05 1.01; animation: travel 16s linear 1.8s infinite both; }
+.line-light { stroke-dasharray: 0.05 1.01; animation: travel 6s cubic-bezier(0.4, 0, 0.4, 1) 1.2s 1 both; }
 
 /* Headlines rise out of their own line. */
 @keyframes rise { from { translate: 0 105%; } }
@@ -147,15 +149,19 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
 /* Words come up out of the dark as you reach them. */
 @keyframes lift { from { opacity: 0.16; } to { opacity: 1; } }
 @keyframes settle { from { opacity: 0; translate: 0 2rem; } }
-@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes wipe-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+/* A picture uncovered without clipping it: its frame slides in one way while it slides the other, so it appears to stand still. */
+@keyframes frame { from { transform: translate(var(--fx, -100%), var(--fy, 0)); } }
+@keyframes hold { from { transform: translate(calc(var(--fx, -100%) * -1), calc(var(--fy, 0%) * -1)); } }
+.wipe { overflow: clip; } .wipe.down { --fx: 0%; --fy: -100%; }
 @supports (animation-timeline: view()) {
-  .word { display: inline-block; white-space: pre; animation: lift linear both; animation-timeline: view(); animation-range: cover calc(10% + var(--k) * 0.9%) cover calc(24% + var(--k) * 0.9%); }
+  .word { animation: lift linear both; animation-timeline: view(); animation-range: cover calc(10% + var(--k) * 2.4%) cover calc(24% + var(--k) * 2.4%); }
   .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
   .scroll-draw { stroke-dasharray: 1; animation: draw linear both; animation-timeline: view(); animation-range: entry 20% cover 48%; }
   .scroll-draw.soon { animation-range: entry 0% cover 24%; }
-  .scroll-wipe { animation: wipe linear both; animation-timeline: view(); animation-range: entry 15% contain 20%; }
-  .scroll-wipe-down { animation: wipe-down linear both; animation-timeline: view(); animation-range: entry 0% entry 95%; }
+  :has(> .wipe) { view-timeline: --wipe block; }
+  .wipe, .wipe > svg { animation: frame linear both; animation-timeline: --wipe; animation-range: entry 15% contain 20%; }
+  .wipe > svg { animation-name: hold; }
+  .wipe.down, .wipe.down > svg { animation-range: entry 0% entry 95%; }
 }
 
 /* ---- Products arriving. Each of these follows the scroll, and is finished well before you read past it. ---- */
@@ -172,7 +178,7 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
 
 /* ---- The Loop. Ninety sachets, lit one a day. ---- */
 @property --day { syntax: "<number>"; inherits: true; initial-value: 90; }
-.ring-lit { mask-image: conic-gradient(from 6deg, #000 calc(var(--day) * 3.8667deg), transparent 0); }
+.ring-shade { background: conic-gradient(from 6deg, transparent calc(var(--day) * 3.8667deg), rgb(15 15 14 / 0.83) 0); border-radius: 50%; will-change: transform; }
 @keyframes ninety { from { --day: 0; } to { --day: 90; } }
 .dial-open, .dial-day { grid-area: 1 / 1; transition: opacity 0.5s; }
 .dial-day, .dial[data-begun] .dial-open { opacity: 0; }
@@ -184,13 +190,16 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
   .journey > li::before { content: ""; position: absolute; left: 0; top: 0.75rem; width: 7px; height: 7px; border-radius: 50%; background: var(--color-ivory); z-index: 1; }
 }
 @keyframes grow { from { transform: scaleY(0); } }
-@keyframes tick { from { opacity: 0.2; } to { opacity: 1; } }
+@keyframes pass { from { transform: translateX(0); } to { transform: translateX(101%); } }
+.morning { background: repeating-linear-gradient(90deg, var(--color-ivory) 0 calc((100% + 3px) / 30 - 3px), transparent 0 calc((100% + 3px) / 30)); }
+.morning::after { content: ""; position: absolute; inset: 0; background: rgb(15 15 14 / 0.8); transform: translateX(101%); }
 @supports (animation-timeline: view()) {
-  .ring-fill { animation: ninety linear both; animation-timeline: view(); animation-range: entry 25% cover 42%; }
+  .ring-fill { view-timeline: --ring block; }
+  .ring-fill .ring-shade { animation: ninety steps(90) both; animation-timeline: --ring; animation-range: entry 25% cover 42%; }
   .journey { view-timeline: --days block; }
   .journey::after { animation: grow linear both; animation-timeline: --days; animation-range: cover 22% cover 86%; }
   .mornings { view-timeline: --m block; }
-  .mornings i { animation: tick linear both; animation-timeline: --m; animation-range: cover calc(16% + (var(--r) * 30 + var(--k)) * 0.34%) cover calc(18% + (var(--r) * 30 + var(--k)) * 0.34%); }
+  .morning::after { animation: pass steps(30) both; animation-timeline: --m; animation-range: cover calc(16% + var(--r) * 10.2%) cover calc(26.2% + var(--r) * 10.2%); }
 }
 
 /* "Health is a long game." The middle word is set as wide as the page. */
@@ -200,12 +209,19 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
 .long-title .long i { font-style: normal; display: block; }
 
 /* ---- The homepage in motion. Three moves and no others: things travel to their next place, dark rooms open, headlines rise. ---- */
-@keyframes up { from { clip-path: inset(0 -10% 100% -10%); translate: 0 0.55em; } to { clip-path: inset(-20% -10% -25% -10%); translate: 0 0; } }
-@keyframes part { from { clip-path: inset(0 clamp(1.25rem, 7vw, 7rem)); } to { clip-path: inset(0); } }
+/* Headlines are uncovered once, by components/reveal.tsx, and then left alone. */
+.up[data-wait] { clip-path: inset(0 -10% 100% -10%); translate: 0 0.55em; }
+.up { clip-path: inset(-20% -10% -25% -10%); transition: clip-path 0.95s var(--ease-long), translate 0.95s var(--ease-long); }
+.up[data-done] { clip-path: none; transition: none; }
+/* A dark room opens: two pale doors slide off it. The room itself is never redrawn. */
+.part { position: relative; }
+.part::before, .part::after { content: ""; position: absolute; inset-block: 0; left: 0; width: clamp(1.25rem, 7vw, 7rem); background: var(--color-ivory); z-index: 5; pointer-events: none; transform: scaleX(0); transform-origin: left; }
+.part::after { left: auto; right: 0; transform-origin: right; }
+@keyframes door { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 @keyframes ease-back { from { scale: 1.07; } to { scale: 1; } }
 @supports (animation-timeline: view()) {
-  .up { animation: up linear both; animation-timeline: view(); animation-range: entry 10% cover 27%; }
-  .part { animation: part linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  .part { view-timeline: --part block; }
+  .part::before, .part::after { animation: door linear both; animation-timeline: --part; animation-range: entry 0% entry 70%; }
   .closing img { animation: ease-back linear both; animation-timeline: view(); animation-range: entry 0% contain 60%; transform-origin: 70% 60%; }
   /* On a phone the packs part as you leave them. */
   @media (width < 64rem) and (prefers-reduced-motion: no-preference) {
@@ -226,14 +242,14 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes come { from { opacity: 0; translate: 0 2.2rem; } to { opacity: 1; translate: 0 0; } }
-@keyframes reach { from { pointer-events: none; } to { pointer-events: auto; } }
 @supports (animation-timeline: view()) {
   @media (width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: no-preference) {
     .opening { --pinned: 1; height: 260svh; margin-top: -4.5rem; view-timeline: --open block; view-timeline-inset: 0px; }
     .opening .stage { position: sticky; top: 0; height: 100svh; overflow: clip; background: var(--color-ivory); }
     .opening .stage::before { content: ""; position: absolute; inset: 0; background: var(--color-mist); animation: fade-in linear both; animation-timeline: --open; animation-range: contain 14% contain 42%; }
     .opening .hero { position: absolute; inset: 0; margin-top: 0; background: none; overflow: visible; }
-    .opening .first { position: absolute; inset: 0; display: grid; align-items: center; background: none; padding-top: 4.5rem; animation: reach linear both; animation-timeline: --open; animation-range: contain 40% contain 50%; }
+    .opening .first { position: absolute; inset: 0; display: grid; align-items: center; background: none; padding-top: 4.5rem; pointer-events: none; }
+    .opening[data-there] .first { pointer-events: auto; }
     .opening .first-in { width: 100%; padding-block: 0; }
     .opening .first-box { width: min(100%, calc((100svh - 7rem) * 1.282)); margin-inline: auto; view-timeline: none; }
     .opening :is(.go-words, .go-names, .go-line, .go-lacto, .go-natto, .come, .lay, .lay-box) { animation-timeline: --open; animation-fill-mode: both; animation-timing-function: cubic-bezier(0.45, 0.05, 0.4, 1); }
@@ -268,7 +284,7 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
   .chapter-end { top: auto; bottom: 92svh; }
   .chapter-stage { position: sticky; top: 0; height: 100lvh; display: block; background: var(--color-black); overflow: clip; contain: layout paint; }
   .chapter-stage > * { position: absolute; inset: 0; }
-  .chapter-dusk { display: block; inset: auto; left: 50%; top: 50%; width: min(128vw, 104svh); aspect-ratio: 1; margin-left: calc(min(128vw, 104svh) / -2); margin-top: calc(min(128vw, 104svh) / -2 + 2.2rem); will-change: transform; mask-image: radial-gradient(closest-side, #000 34%, transparent 94%); mix-blend-mode: lighten; }
+  .chapter-dusk { display: block; inset: auto; left: 50%; top: 50%; width: min(128vw, 104svh); aspect-ratio: 1; margin-left: calc(min(128vw, 104svh) / -2); margin-top: calc(min(128vw, 104svh) / -2 + 2.2rem); will-change: transform; }
   .chapter-room { aspect-ratio: auto; visibility: hidden; }
   .chapter-shot { inset: 4.5rem 0 0; transform-origin: 66% 60%; will-change: transform; }
   .chapter-shot video { object-position: 70% 50%; }
@@ -283,7 +299,8 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
   @media (width < 64rem) and (orientation: portrait) {
     .chapter { height: 300svh; }
     .chapter-room { background: linear-gradient(#c4beb7 50%, #ece5db 82%); }
-    .chapter-shot { inset: auto 0 0; height: 54%; mask-image: linear-gradient(transparent, #000 22%); }
+    .chapter-shot { inset: auto 0 0; height: 54%; }
+    .chapter-shot::before { content: ""; position: absolute; inset: -1px 0 auto; height: 24%; z-index: 1; background: linear-gradient(#c4beb7, rgb(196 190 183 / 0)); }
     .chapter-shot video { object-position: 71% 50%; }
   }
 }
@@ -311,18 +328,29 @@ body:has([data-head="dark"]) .site-head[data-scrolled][data-over] { background: 
 .face-side { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
 .face-info { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
 .carton-floor b { position: absolute; display: block; }
-.carton-floor .near { width: calc(var(--w) * 1.03); height: calc(var(--d) * 1.1); left: calc(var(--w) * -0.515); top: calc(var(--d) * -0.55); background: rgb(12 12 11 / 0.62); filter: blur(1.4cqw); }
-.carton-floor .far { width: calc(var(--w) * 1.5); height: calc(var(--d) * 1.5); left: calc(var(--w) * -0.2); top: calc(var(--d) * -1); background: linear-gradient(90deg, rgb(12 12 11 / 0.5), rgb(12 12 11 / 0)); filter: blur(5cqw); }
+/* Soft shadows, blurred once in advance. A live blur would be worked out again for every degree of turn. */
+.carton-floor .near { width: 80.5cqw; height: 43.82cqw; left: -40.25cqw; top: -21.91cqw; background: url("/packs/shadow-near.webp") 0 0 / 100% 100%; }
+.carton-floor .far { width: 135cqw; height: 78.3cqw; left: -29cqw; top: -47.2cqw; background: url("/packs/shadow-far.webp") 0 0 / 100% 100%; }
 
 /* Dialogs: cart on the right, menu and search from the top. */
 dialog.sheet { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(30rem, 100vw); max-width: none; height: 100dvh; max-height: none; background: var(--color-ivory); }
 dialog.top { position: fixed; inset: 0 0 auto 0; margin: 0; width: 100vw; max-width: none; max-height: 100dvh; background: var(--color-ivory); }
-dialog::backdrop { background: rgb(15 15 14 / 0.55); }
-dialog.sheet[open] { animation: from-right 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
-dialog.top[open] { animation: from-top 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
-@keyframes from-right { from { transform: translateX(100%); } }
-@keyframes from-top { from { transform: translateY(-2rem); opacity: 0; } }
-html:has(dialog[open]) { overflow: hidden; }
+/* They open in 0.3s and leave in 0.2s. On the way out they no longer catch a tap. */
+dialog.sheet, dialog.top { overscroll-behavior: contain; transition: transform 0.2s ease-in, opacity 0.18s, overlay 0.2s allow-discrete, display 0.2s allow-discrete; }
+dialog:not([open]), dialog:not([open])::backdrop { pointer-events: none; }
+dialog:is(.sheet, .top)[open] { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s, overlay 0.3s allow-discrete, display 0.3s allow-discrete; }
+dialog.sheet { transform: translateX(100%); }
+dialog.top { transform: translateY(-1.5rem); opacity: 0; }
+dialog:is(.sheet, .top)[open] { transform: none; opacity: 1; }
+dialog::backdrop { background: rgb(15 15 14 / 0.55); opacity: 0; transition: opacity 0.2s, overlay 0.2s allow-discrete, display 0.2s allow-discrete; }
+dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  dialog.sheet[open] { transform: translateX(100%); }
+  dialog.top[open] { transform: translateY(-1.5rem); opacity: 0; }
+  dialog[open]::backdrop { opacity: 0; }
+}
+/* The space the scrollbar had is kept while the page is locked, so nothing shifts sideways. */
+html:has(dialog[open]) { overflow: hidden; scrollbar-gutter: stable; }
 
 /* Two-lobe drawing */
 .lobe { transition: stroke-dasharray 1.1s cubic-bezier(0.3, 0.7, 0.2, 1), transform 1.1s cubic-bezier(0.3, 0.7, 0.2, 1); }

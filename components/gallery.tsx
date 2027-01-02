@@ -41,7 +41,7 @@ export function Gallery({ p, flavour, onFlavour }: { p: Product; flavour?: strin
     <div className="lg:sticky lg:top-24 lg:self-start">
       <div className={`relative aspect-[1/1.02] overflow-hidden lg:aspect-auto lg:min-h-[28rem] ${flavour ? "lg:h-[min(calc(100svh-20rem),46rem)]" : "lg:h-[min(calc(100svh-14rem),50rem)]"}`} style={{ background: p.colour.stage }}>
         <div inert={turn === null} className={`absolute inset-0 grid place-items-center transition-opacity duration-500 ${turn === null ? "opacity-0" : ""}`}>
-          <div className={flavour ? "w-[56%] lg:w-[min(60%,calc((min(100svh-20rem,46rem))*0.6))]" : "w-[60%] lg:w-[min(64%,calc((min(100svh-14rem,50rem))*0.6))]"}><Carton p={p} turn={turn ?? -24} sway={at === 0 ? 4 : 0} intro={flavour ? 0 : -50} drag priority={!flavour} label={`${p.fullName} carton, ${v.name.toLowerCase()} view. Pack design concept.`} /></div>
+          <div className={flavour ? "w-[56%] lg:w-[min(60%,calc((min(100svh-20rem,46rem))*0.6))]" : "w-[60%] lg:w-[min(64%,calc((min(100svh-14rem,50rem))*0.6))]"}><Carton p={p} turn={turn ?? -24} intro={flavour ? 0 : -50} drag priority={!flavour} label={`${p.fullName} carton, ${v.name.toLowerCase()} view. Pack design concept.`} /></div>
         </div>
         {shots.map(({ x, key, on, first }) => (
           <div key={key} inert={!on} className={`absolute inset-0 flex items-center justify-center gap-[3%] transition-[opacity,scale] duration-500 ${x.fill ? "" : "px-[7%] py-[5%]"} ${on ? "" : "pointer-events-none scale-[0.985] opacity-0"}`}>

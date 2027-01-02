@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { search } from "@/lib/search.ts";
+import type { search as Search } from "@/lib/search.ts";
 import { site } from "@/lib/site.ts";
 import { useCart } from "./cart";
 import { Wordmark } from "./ui";
@@ -21,21 +21,25 @@ export function Header() {
   const { count, ready, open } = useCart();
   const menu = useRef<HTMLDialogElement>(null);
   const find = useRef<HTMLDialogElement>(null);
+  const mark = useRef<HTMLSpanElement>(null);
   const [q, setQ] = useState("");
-  const hits = search(q, 6);
+  // The search index is fetched when someone reaches for search, and not on every page.
+  const [search, setSearch] = useState<typeof Search | null>(null);
+  const load = () => { if (!search) import("@/lib/search.ts").then((m) => setSearch(() => m.search)); };
+  const hits = search ? search(q, 6) : [];
+  const look = () => { load(); find.current?.showModal(); };
   const [scrolled, setScrolled] = useState(false);
   const [over, setOver] = useState(false);
 
   useEffect(() => {
-    const check = () => {
-      setScrolled(scrollY > 60);
-      // Stay dark for as long as a dark opening is still behind the header.
-      const dark = document.querySelector("[data-head=\"dark\"]");
-      setOver(Boolean(dark && dark.getBoundingClientRect().bottom > 72));
-    };
-    check();
-    addEventListener("scroll", check, { passive: true });
-    return () => removeEventListener("scroll", check);
+    // The browser says when these two lines are crossed, so nothing has to run while the page scrolls.
+    const top = new IntersectionObserver(([e]) => setScrolled(!e.isIntersecting));
+    top.observe(mark.current!);
+    // Stay dark for as long as a dark opening is still behind the header.
+    const dark = document.querySelector("[data-head=\"dark\"]");
+    const behind = new IntersectionObserver(([e]) => setOver(e.isIntersecting), { rootMargin: "-72px 0px 0px" });
+    if (dark) behind.observe(dark); else setOver(false);
+    return () => { top.disconnect(); behind.disconnect(); };
   }, [path]);
 
   useEffect(() => { menu.current?.close(); find.current?.close(); setQ(""); }, [path]);
@@ -44,6 +48,7 @@ export function Header() {
 
   return (
     <>
+      <span ref={mark} className="pointer-events-none absolute inset-x-0 top-0 h-[61px]" aria-hidden="true" />
       {site.preview && (
         <p className="bg-ink px-5 py-2 text-center text-sm text-ivory/90">
           Preview. Details marked XXXXX are still to be confirmed<span className="max-sm:hidden">, and no real orders are taken</span>.
@@ -58,7 +63,7 @@ export function Header() {
             ))}
           </nav>
           <div className="-mr-3 flex items-center font-medium tracking-tight">
-            <button onClick={() => find.current?.showModal()} className="min-h-12 px-3 underline-offset-8 hover:underline max-sm:hidden">Search</button>
+            <button onClick={look} onPointerEnter={load} onFocus={load} className="min-h-12 px-3 underline-offset-8 hover:underline max-sm:hidden">Search</button>
             <Link href="/account" className="hidden min-h-12 items-center px-3 underline-offset-8 hover:underline md:flex">Account</Link>
             <button onClick={open} className="min-h-12 px-3 underline-offset-8 hover:underline" aria-label={`Bag, ${count} ${count === 1 ? "item" : "items"}`}>
               Bag{ready && count > 0 && <span> ({count})</span>}
@@ -78,7 +83,7 @@ export function Header() {
             {NAV.map(([name, href]) => <Link key={href} href={href} onClick={shut} className="d2 py-3">{name}</Link>)}
           </nav>
           <div className="mt-6 flex flex-wrap gap-x-7 gap-y-1 border-t border-ink/20 pt-5">
-            <button type="button" onClick={() => { shut(); find.current?.showModal(); }} className="py-2 font-medium sm:hidden">Search</button>
+            <button type="button" onClick={() => { shut(); look(); }} className="py-2 font-medium sm:hidden">Search</button>
             {[["Categories", "/categories"], ["Journal", "/journal"], ["Account", "/account"], ["Track an order", "/track-order"], ["Contact", "/contact"]].map(([n, h]) => <Link key={h} href={h} onClick={shut} className="py-2 font-medium">{n}</Link>)}
           </div>
         </div>
@@ -109,7 +114,7 @@ export function Header() {
                     </li>
                   ))}
                 </ul>
-              ) : <p>Nothing matches “{q}”. Try an ingredient, like nattokinase.</p>
+              ) : !search ? <p>Searching.</p> : <p>Nothing matches “{q}”. Try an ingredient, like nattokinase.</p>
             ) : <p>Try <button type="button" className="link" onClick={() => setQ("natto")}>natto</button>, <button type="button" className="link" onClick={() => setQ("milk")}>milk</button> or <button type="button" className="link" onClick={() => setQ("placebo")}>placebo</button>.</p>}
           </div>
         </form>

@@ -1,7 +1,8 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef } from "react";
-import { makeVeil } from "./veil";
+import { onScroll, onSize } from "@/lib/scroll.ts";
+import { makeVeil, type Veil } from "./veil";
 
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 /** How far through a part of the scene we are, easing in and out. */
@@ -24,48 +25,66 @@ export function Chapter({ name, lead }: { name: string; lead: string }) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const el = root.current!, canvas = sheet.current!, stage = canvas.parentElement!, $ = (k: string) => el.querySelector<HTMLElement>(`[data-c="${k}"]`)!;
     const dusk = $("dusk"), soft = $("soft"), room = $("room"), shot = $("shot"), title = $("title"), words = $("words"), head = $("head"), text = $("lead");
-    let veil: ReturnType<typeof makeVeil> = null, made = false, frame = 0, last = 0, q = -1, drawn = NaN, played = false;
-    const where = () => { const r = el.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - stage.offsetHeight)); };
-    const light = (n: HTMLElement, out: number, into: number) => { n.style.setProperty("--out", `${(out * 140 - 2).toFixed(2)}%`); n.style.setProperty("--in", `${(into * 140).toFixed(2)}%`); n.style.visibility = into <= 0 || out >= 1 ? "hidden" : "visible"; };
+    let veil: Veil | null = null, made = false, gone = false, wait: number | undefined, near = false, frame = 0, last = 0, q = -1, goal = 0, top = 0, run = 1, played = false;
+    const measure = () => { const r = el.getBoundingClientRect(); top = r.top + scrollY; run = Math.max(1, r.height - stage.offsetHeight); };
+    // Only what has changed is written. Most of the scene is at rest at any one moment.
+    const was = new Map<string, string>();
+    const put = (n: HTMLElement, prop: string, v: string) => { const k = `${n.dataset.c}${prop}`; if (was.get(k) !== v) { was.set(k, v); n.style.setProperty(prop, v); } };
+    const light = (n: HTMLElement, out: number, into: number) => { put(n, "--out", `${(out * 140 - 2).toFixed(1)}%`); put(n, "--in", `${(into * 140).toFixed(1)}%`); put(n, "visibility", into <= 0 || out >= 1 ? "hidden" : "visible"); };
 
     const paint = () => {
-      const a = part(q, 0.1, 0.52), b = part(q, 0.63, 0.9);
+      const a = part(q, 0.1, 0.52), b = part(q, 0.63, 0.9), up = a > 0 && b < 1;
       const set = part(q, 0, 0.2), leave = part(q, 0.14, 0.4);
-      dusk.style.transform = `translate3d(0,${(-3 * leave).toFixed(2)}%,0) scale(${(1.045 - 0.045 * set - 0.05 * leave).toFixed(4)})`;
-      soft.style.opacity = leave.toFixed(3);
-      dusk.style.visibility = a >= 1 ? "hidden" : "visible";
-      room.style.visibility = q >= 0.54 ? "visible" : "hidden";
-      shot.style.transform = `scale(${(1.07 - 0.07 * part(q, 0.64, 0.96)).toFixed(4)})`;
+      put(dusk, "transform", `translate3d(0,${(-3 * leave).toFixed(2)}%,0) scale(${(1.045 - 0.045 * set - 0.05 * leave).toFixed(4)})`);
+      put(soft, "opacity", leave.toFixed(3));
+      put(dusk, "visibility", a >= 1 ? "hidden" : "visible");
+      put(room, "visibility", q >= 0.54 ? "visible" : "hidden");
+      put(shot, "transform", `scale(${(1.07 - 0.07 * part(q, 0.64, 0.96)).toFixed(4)})`);
       light(title, part(q, 0.62, 0.72), part(q, 0.4, 0.56));
-      words.style.transform = `translate3d(0,${(1.4 - 2.8 * clamp((q - 0.4) / 0.33)).toFixed(3)}rem,0)`;
+      put(words, "transform", `translate3d(0,${(1.4 - 2.8 * clamp((q - 0.4) / 0.33)).toFixed(2)}rem,0)`);
       light(head, 0, part(q, 0.76, 0.91));
       light(text, 0, part(q, 0.81, 0.95));
-      if (veil) { canvas.style.opacity = "1"; canvas.style.background = "none"; if (a > 0 && b < 1) veil.draw(a, b, part(q, 0.3, 0.5) * (1 - part(q, 0.64, 0.8)), q * 3.4); canvas.style.visibility = a > 0 && b < 1 ? "visible" : "hidden"; }
-      else if (made) { canvas.style.visibility = "visible"; canvas.style.background = "#f6f1e9"; canvas.style.opacity = (a * (1 - b)).toFixed(3); }
+      if (up && made && veil) veil.draw(a, b, part(q, 0.3, 0.5) * (1 - part(q, 0.64, 0.8)), q * 3.4);
+      if (!veil) put(canvas, "opacity", (a * (1 - b)).toFixed(3));
+      put(canvas, "visibility", up ? "visible" : "hidden");
       if (!played && q > 0.87) { played = true; film.current?.play().catch(() => {}); }
     };
-    // The scene trails the scroll by a fraction of a second, so it comes to rest instead of stopping.
+    // The scene trails the scroll by a few hundredths of a second, so it comes to rest instead of stopping. Then it sleeps.
     const tick = (t: number) => {
-      const dt = Math.min(0.05, last ? (t - last) / 1000 : 0.016), to = where();
+      const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
       last = t;
-      q = q < 0 ? to : q + (to - q) * (1 - Math.exp(-dt * 9));
-      if (Math.abs(to - q) < 0.0004) q = to;
-      if (q !== drawn) { drawn = q; paint(); }
-      frame = requestAnimationFrame(tick);
+      q += (goal - q) * (1 - Math.exp(-dt * 14));
+      if (Math.abs(goal - q) < 0.0004) q = goal;
+      paint();
+      frame = q === goal ? 0 : requestAnimationFrame(tick);
+      if (!frame) last = 0;
     };
-    const fit = () => { if (made) veil?.size(); drawn = NaN; };
+    const later = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500)), never = window.cancelIdleCallback ?? clearTimeout;
+    const follow = (y: number) => { if (y > 40 && !made) wait ??= later(ready, { timeout: 1500 }) as number; goal = clamp((y - top) / run); if (q < 0) q = goal; if (near && !frame) tick(performance.now()); };
+    // The graphics code is prepared in the background after the first scroll: not while the page is loading, and long before anyone gets here.
+    const ready = () => {
+      if (made) return;
+      made = true;
+      canvas.style.background = "#f6f1e9";   // a plain pale sheet stands in until the veil is ready, or for good if it can't be
+      makeVeil(canvas, (v) => {
+        if (gone) return v?.free();
+        if (!v) return;
+        veil = v; veil.size();
+        was.delete("veilopacity"); canvas.style.opacity = "1"; canvas.style.background = "none";
+        paint();
+      });
+    };
+    const unsize = onSize(() => { measure(); if (made) veil?.size(); });
+    const unscroll = onScroll(follow);
     const seen = new IntersectionObserver(([e]) => {
-      cancelAnimationFrame(frame);
-      if (!e.isIntersecting) { q = -1; return; }
-      if (!made) { made = true; veil = makeVeil(canvas); veil?.size(); }
-      last = 0; drawn = NaN; frame = requestAnimationFrame(tick);
-    }, { rootMargin: "30%" });
-    const box = new ResizeObserver(fit);
-    const lost = (e: Event) => { e.preventDefault(); veil = null; drawn = NaN; };
+      near = e.isIntersecting;
+      if (near) { if (film.current && film.current.preload === "none") film.current.preload = "auto"; ready(); goal = clamp((scrollY - top) / run); q = goal; paint(); } else { cancelAnimationFrame(frame); frame = 0; last = 0; }
+    }, { rootMargin: "50%" });
+    const lost = (e: Event) => { e.preventDefault(); veil = null; canvas.style.background = "#f6f1e9"; };
     canvas.addEventListener("webglcontextlost", lost);
-    q = where(); paint(); q = -1;
-    seen.observe(el); box.observe(canvas);
-    return () => { cancelAnimationFrame(frame); seen.disconnect(); box.disconnect(); canvas.removeEventListener("webglcontextlost", lost); veil?.free(); };
+    measure(); goal = q = clamp((scrollY - top) / run); paint();
+    seen.observe(el);
+    return () => { gone = true; if (wait) never(wait); cancelAnimationFrame(frame); seen.disconnect(); unsize(); unscroll(); canvas.removeEventListener("webglcontextlost", lost); veil?.free(); };
   }, []);
 
   return (
@@ -78,11 +97,11 @@ export function Chapter({ name, lead }: { name: string; lead: string }) {
         </div>
         <div data-c="room" className="chapter-room" role="img" aria-label="Amber softgels fall beside the Longwave Lactoferrin carton and come to rest">
           <div data-c="shot" className="chapter-shot">
-            <video ref={film} muted playsInline preload="metadata" poster="/product/drop-start.webp" className="size-full object-cover motion-reduce:hidden" aria-hidden="true" tabIndex={-1}><source src="/product/drop.mp4" type="video/mp4" /></video>
+            <video ref={film} muted playsInline preload="none" poster="/product/drop-start.webp" className="size-full object-cover motion-reduce:hidden" aria-hidden="true" tabIndex={-1}><source src="/product/drop.mp4" type="video/mp4" /></video>
             <Image src="/product/drop-end.webp" alt="" fill quality={85} sizes="100vw" className="object-cover motion-safe:hidden" />
           </div>
         </div>
-        <canvas ref={sheet} className="chapter-veil" aria-hidden="true" />
+        <canvas ref={sheet} data-c="veil" className="chapter-veil" aria-hidden="true" />
         <div data-c="title" className="chapter-title light">
           <div data-c="words" className="wrap">
             <p className="chapter-over">ANOTHER APPROACH TO EVERYDAY HEALTH</p>

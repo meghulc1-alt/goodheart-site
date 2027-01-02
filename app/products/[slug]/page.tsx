@@ -122,7 +122,7 @@ export default async function ProductPage({ params }: P) {
       {others.map((o) => (
         <section key={o.slug} className="border-t border-ink/15 bg-white">
           <Link href={`/products/${o.slug}`} className="group wrap grid items-center gap-x-[clamp(2rem,6vw,6rem)] gap-y-8 py-[clamp(3rem,5vw,4.5rem)] md:grid-cols-[1fr_1.3fr]">
-            <Stage slug={o.slug} className="aspect-[1/0.95]"><div className="absolute bottom-[12%] left-1/2 w-[52%] -translate-x-1/2"><Carton p={o} turn={-35} sway={3} hover={-24} /></div></Stage>
+            <Stage slug={o.slug} className="aspect-[1/0.95]"><div className="absolute bottom-[12%] left-1/2 w-[52%] -translate-x-1/2"><Carton p={o} turn={-35} hover={-24} /></div></Stage>
             <div><p>The other thing we make</p><p className="d1 mt-3 underline-offset-[0.1em] group-hover:underline group-hover:decoration-1">{o.name}</p><p className="lead mt-4 max-w-[30rem]">{o.summary} It does a different job, and you don’t need one to use the other.</p></div>
           </Link>
         </section>

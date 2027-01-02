@@ -171,7 +171,13 @@ def dusk():
     softbox((-4.2, -2.4, 2.8), (0, 0, .8), 1.0, 3.0, 250, "#FFF3E6"); softbox((4.2, -1.4, 2.6), (.2, .1, .8), .7, 2.8, 120, "#F4F6FF"); softbox((.4, 3.4, 4.4), (0, 0, .9), 3.4, .6, 110)
     camera((0, -8.2, 2.5), (0, 0, .66), 78)
     im = render(s, "dusk", (1700, 1700), 56).convert("RGB"); im.save(f"{OUT}/dusk.webp", quality=86, method=6)
-    im.resize((340, 340)).filter(ImageFilter.GaussianBlur(5)).save(f"{OUT}/dusk-soft.webp", quality=82, method=6)
+    # The fade into the page's black is made here, once, so the browser never has to mask or blend it.
+    def sink(im):
+        bg, p = np.array([15, 15, 14], "float32"), np.array(im).astype("float32"); h, w = p.shape[:2]; y, x = np.mgrid[0:h, 0:w]
+        m = np.clip((.94 - np.hypot((x + .5) / w * 2 - 1, (y + .5) / h * 2 - 1)) / .6, 0, 1)[..., None]
+        return Image.fromarray(np.clip(bg + (np.maximum(p, bg) - bg) * m + np.random.rand(h, w, 1) - .5, 0, 255).round().astype("uint8"))
+    sink(im).save(f"{OUT}/dusk.webp", quality=86, method=6)
+    sink(im.resize((340, 340)).filter(ImageFilter.GaussianBlur(5))).save(f"{OUT}/dusk-soft.webp", quality=88, method=6)
 
 
 def ring():

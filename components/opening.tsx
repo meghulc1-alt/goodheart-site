@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
+import { onScroll, onSize } from "@/lib/scroll.ts";
 
 /** Where the real 3D carton sits inside its own frame once it has turned to match the picture, as shares of the frame's width: left, top, height. */
 const LANDED = [0.0956, -0.0691, 1.4541];
@@ -23,10 +24,12 @@ export function Opening({ children }: { children: ReactNode }) {
       el.style.setProperty("--dy", `${(b.y - a.y - LANDED[1] * a.w * k).toFixed(1)}px`);
       el.style.setProperty("--ds", k.toFixed(4));
     };
-    measure();
-    const o = new ResizeObserver(measure);
-    o.observe(el);
-    return () => o.disconnect();
+    let top = 0, run = 1, there: boolean | null = null;
+    const size = () => { measure(); const r = el.getBoundingClientRect(); top = r.top + scrollY; run = Math.max(1, r.height - innerHeight); };
+    size();
+    const unsize = onSize(size);
+    const unscroll = onScroll((y) => { const now = (y - top) / run > 0.45; if (now !== there) { there = now; el.toggleAttribute("data-there", now); } });
+    return () => { unsize(); unscroll(); };
   }, []);
   // Someone moving by keyboard reaches the Natto links before the scene has got there. Take them to it.
   const reach = (e: React.FocusEvent) => { const t = e.target as HTMLElement; if (t.closest(".first") && t.matches(":focus-visible") && getComputedStyle(root.current!).getPropertyValue("--pinned")) document.getElementById("natto-open")?.scrollIntoView({ behavior: "instant" }); };

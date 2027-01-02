@@ -51,15 +51,19 @@ export function Chain({ className = "" }: { className?: string }) {
     const tones = [["#F4C27F", "#DF9546", "#8A521C"], ["#F8CF93", "#E9A357", "#9C6025"], ["#FFE0B0", "#F0B068", "#AE6E2E"]].map(([a, b, d]) => bead(64, a, b, d));
     const iron = bead(128, "#7A7873", "#2A2927", "#0A0A09");
     const order = Array.from({ length: beads.length + 2 }, (_, i) => i), depth = new Float32Array(order.length), xs = new Float32Array(order.length), ys = new Float32Array(order.length);
-    let w = 0, h = 0, turn = still ? 0.35 : 0, speed = 0, frame = 0, last = 0, hold: number | null = null, dirty = true;
-    const size = new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio); w = c.width = Math.round(c.clientWidth * d); h = c.height = Math.round(c.clientHeight * d); dirty = true; });
+    let w = 0, h = 0, turn = still ? 0.35 : 0, speed = 0, frame = 0, last = 0, hold: number | null = null, dirty = true, age = 0, was = 0, near = false;
+    const SWEEP = Math.PI * 5200;   // out, back, and still
+    const size = new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio); w = c.width = Math.round(c.clientWidth * d); h = c.height = Math.round(c.clientHeight * d); dirty = true; wake(); });
     size.observe(c);
     const draw = (t: number) => {
+      // It turns too slowly for anyone to see more than 30 steps a second. A finger gets every frame.
+      if (hold === null && !dirty && Math.abs(speed) < 0.2 && t - last < 30) { frame = requestAnimationFrame(draw); return; }
       const dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t;
       if (hold === null) { turn += speed * dt; speed *= Math.exp(-2 * dt); }
-      if (!still || dirty || Math.abs(speed) > 0.01 || hold !== null) {
-        dirty = false;
-        const a = (still ? 0 : Math.sin(t / 5200) * 0.62) + turn, co = Math.cos(a), si = Math.sin(a), k = Math.min(w / 4.15, h / 3.0);
+      const sweep = still || (age += dt * 1000) >= SWEEP ? 0 : Math.sin(age / 5200) * 0.62;
+      if (sweep || dirty || sweep !== was || Math.abs(speed) > 0.01 || hold !== null) {
+        dirty = false; was = sweep;
+        const a = sweep + turn, co = Math.cos(a), si = Math.sin(a), k = Math.min(w / 4.15, h / 3.0);
         for (let i = 0; i < order.length; i++) {
           const p = i < beads.length ? beads[i] : IRON[i - beads.length], x = p[0] * co + p[2] * si, z = -p[0] * si + p[2] * co, s = 7 / (7 - z);
           depth[i] = z; xs[i] = w / 2 + x * k * s; ys[i] = h / 2 - p[1] * k * s;
@@ -71,11 +75,14 @@ export function Chain({ className = "" }: { className?: string }) {
           g.drawImage(i < beads.length ? tones[z < -0.35 ? 0 : z < 0.35 ? 1 : 2] : iron, xs[i] - r, ys[i] - r, r * 2, r * 2);
         }
       }
-      frame = requestAnimationFrame(draw);
+      // Still: nothing asks for another frame until it is touched or resized.
+      frame = sweep || hold !== null || Math.abs(speed) > 0.01 || (!still && age < SWEEP) ? requestAnimationFrame(draw) : 0;
+      if (!frame) last = 0;
     };
-    const seen = new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); last = 0; if (e.isIntersecting) frame = requestAnimationFrame(draw); });
+    const wake = () => { if (near && !frame) frame = requestAnimationFrame(draw); };
+    const seen = new IntersectionObserver(([e]) => { cancelAnimationFrame(frame); last = 0; frame = 0; near = e.isIntersecting; wake(); });
     seen.observe(c);
-    const down = (e: PointerEvent) => { hold = e.clientX; c.setPointerCapture(e.pointerId); };
+    const down = (e: PointerEvent) => { hold = e.clientX; c.setPointerCapture(e.pointerId); wake(); };
     const move = (e: PointerEvent) => { if (hold === null) return; const d = (e.clientX - hold) * 0.008; turn += d; speed = d * 30; hold = e.clientX; };
     const up = () => { hold = null; };
     c.addEventListener("pointerdown", down); c.addEventListener("pointermove", move); c.addEventListener("pointerup", up); c.addEventListener("pointercancel", up);

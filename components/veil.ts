@@ -59,16 +59,26 @@ void main() {
 
 export type Veil = { draw: (a: number, b: number, calm: number, flow: number) => void; size: () => void; free: () => void };
 
-export function makeVeil(canvas: HTMLCanvasElement): Veil | null {
+/** Hands the work to the graphics driver and returns straight away. `done` is called when it is ready, with nothing if it can't be. */
+export function makeVeil(canvas: HTMLCanvasElement, done: (veil: Veil | null) => void) {
   const gl = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" });
-  if (!gl) return null;
-  const prog = gl.createProgram()!;
+  if (!gl) return done(null);
+  const side = gl.getExtension("KHR_parallel_shader_compile"), prog = gl.createProgram()!;
   for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
     const sh = gl.createShader(type)!;
-    gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh); gl.deleteShader(sh);
+    gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(prog, sh);
   }
   gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+  let tries = 0;
+  const look = () => {
+    // Asking too early would make the page wait for the answer.
+    if (side && !gl.isContextLost() && !gl.getProgramParameter(prog, side.COMPLETION_STATUS_KHR) && tries++ < 200) return void setTimeout(look, 30);
+    done(!gl.isContextLost() && gl.getProgramParameter(prog, gl.LINK_STATUS) ? ready(gl, prog, canvas) : null);
+  };
+  setTimeout(look, side ? 30 : 400);
+}
+
+function ready(gl: WebGL2RenderingContext, prog: WebGLProgram, canvas: HTMLCanvasElement): Veil {
   gl.useProgram(prog);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -78,8 +88,10 @@ export function makeVeil(canvas: HTMLCanvasElement): Veil | null {
   return {
     // The folds are soft, so a small canvas stretched to fit looks the same and costs a fraction.
     size() {
-      const k = Math.min(1, 760 / Math.max(canvas.clientWidth, canvas.clientHeight, 1));
-      canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k));
+      const cw = canvas.clientWidth, ch = canvas.clientHeight, k = Math.min(1, (cw < 900 ? 480 : 640) / Math.max(cw, ch, 1));
+      const w = Math.max(1, Math.round(cw * k)), h = Math.max(1, Math.round(ch * k));
+      if (canvas.width === w && canvas.height === h) return;
+      canvas.width = w; canvas.height = h;
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
     draw(a, b, calm, flow) {

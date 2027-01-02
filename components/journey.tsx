@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
+import { onScroll, onSize } from "@/lib/scroll.ts";
 import { Ring } from "./ring";
 
 export type Step = { id: string; when: string; title: string; body: ReactNode; /** Where the dial stands when this step is read. */ day: number };
@@ -12,34 +13,36 @@ export function Journey({ intro, steps }: { intro: ReactNode; steps: Step[] }) {
   const root = useRef<HTMLDivElement>(null);
   const dial = useRef<HTMLDivElement>(null);
   const num = useRef<HTMLSpanElement>(null);
+  const shadeOf = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const el = root.current!, wide = matchMedia("(min-width: 64rem)"), calm = matchMedia("(prefers-reduced-motion: reduce)");
-    const stops = [...el.querySelectorAll<HTMLElement>("[data-day]")];
-    let frame = 0, shown = -1;
-    const read = () => {
-      frame = 0;
-      if (!wide.matches || !dial.current) return;
-      const eye = innerHeight * 0.55;
-      const at = stops.map((s) => { const r = s.getBoundingClientRect(); return [r.top + r.height / 2 - eye, Number(s.dataset.day)] as const; });
+    const stops = [...el.querySelectorAll<HTMLElement>("[data-day]")], marks = [...el.querySelectorAll<HTMLElement>("[data-mark]")];
+    let shown = -1, begun = false, start = 0, at: (readonly [number, number])[] = [];
+    const size = () => {
+      if (!wide.matches) return;
+      start = el.getBoundingClientRect().top + scrollY;
+      at = stops.map((s) => { const r = s.getBoundingClientRect(); return [r.top + scrollY + r.height / 2, Number(s.dataset.day)] as const; });
+    };
+    const read = (y: number) => {
+      if (!wide.matches || !dial.current || !at.length) return;
+      const eye = y + innerHeight * 0.55;
       let day = at[0][1];
       for (let i = 0; i < at.length; i++) {
-        if (at[i][0] > 0) { if (i) { const k = -at[i - 1][0] / (at[i][0] - at[i - 1][0]); day = calm.matches ? (k > 0.5 ? at[i][1] : at[i - 1][1]) : at[i - 1][1] + (at[i][1] - at[i - 1][1]) * Math.max(0, Math.min(1, (k - 0.12) / 0.76)); } break; }
+        if (at[i][0] > eye) { if (i) { const k = (eye - at[i - 1][0]) / (at[i][0] - at[i - 1][0]); day = calm.matches ? (k > 0.5 ? at[i][1] : at[i - 1][1]) : at[i - 1][1] + (at[i][1] - at[i - 1][1]) * Math.max(0, Math.min(1, (k - 0.12) / 0.76)); } break; }
         day = at[i][1];
       }
-      const begun = el.getBoundingClientRect().top < -innerHeight * 0.3;
-      dial.current.toggleAttribute("data-begun", begun);
-      const d = Math.round(day);
+      const now = y - start > innerHeight * 0.3, d = Math.round(day);
+      if (now !== begun) { begun = now; dial.current.toggleAttribute("data-begun", now); }
       if (d === shown) return;
       shown = d;
-      dial.current.style.setProperty("--day", String(d));
+      shadeOf.current!.style.setProperty("--day", String(d));
       if (num.current) num.current.textContent = String(d);
-      dial.current.querySelectorAll<HTMLElement>("[data-mark]").forEach((m) => m.toggleAttribute("data-on", Number(m.dataset.mark) <= d));
+      marks.forEach((m) => { const on = Number(m.dataset.mark) <= d; if (m.hasAttribute("data-on") !== on) m.toggleAttribute("data-on", on); });
     };
-    const ask = () => { frame ||= requestAnimationFrame(read); };
-    read();
-    addEventListener("scroll", ask, { passive: true });
-    addEventListener("resize", ask);
-    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", ask); removeEventListener("resize", ask); };
+    shadeOf.current = dial.current!.querySelector<HTMLElement>(".ring-shade");
+    size();
+    const unsize = onSize(size), unscroll = onScroll(read);
+    return () => { unsize(); unscroll(); };
   }, []);
 
   const mark = "absolute text-[0.9375rem] font-medium text-ivory/45 transition-colors duration-500 data-on:text-ivory";
@@ -60,7 +63,7 @@ export function Journey({ intro, steps }: { intro: ReactNode; steps: Step[] }) {
           </ol>
         </div>
         <div className="max-lg:hidden">
-          <div ref={dial} className="dial sticky top-0 flex h-svh items-center justify-center pt-[3.5rem]" style={{ "--day": 90 } as React.CSSProperties} aria-hidden="true">
+          <div ref={dial} className="dial sticky top-0 flex h-svh items-center justify-center pt-[3.5rem]" aria-hidden="true">
             <div className="relative w-[min(100%,calc(100svh-11rem))]">
               <Ring priority sizes="(min-width: 64rem) 50vw, 1px" className="m-[3%]">
                 <p className="dial-open"><span className="d0 block text-[clamp(6rem,11vw,11rem)]">90</span><span className="lead mt-2 block">sachets, one a day</span></p>
@@ -83,7 +86,7 @@ export function Journey({ intro, steps }: { intro: ReactNode; steps: Step[] }) {
 export function Mornings() {
   return (
     <div className="mornings max-w-[21rem] space-y-2.5 lg:hidden" aria-hidden="true">
-      {[30, 60, 90].map((n, i) => <div key={n} className="flex items-end gap-3"><span className="flex h-7 flex-1 gap-[3px]" style={{ "--r": i } as React.CSSProperties}>{Array.from({ length: 30 }, (_, k) => <i key={k} className="h-full flex-1 bg-ivory" style={{ "--k": k } as React.CSSProperties} />)}</span><span className="note w-12">Day {n}</span></div>)}
+      {[30, 60, 90].map((n, i) => <div key={n} className="flex items-end gap-3"><span className="morning relative h-7 flex-1 overflow-clip" style={{ "--r": i } as React.CSSProperties} /><span className="note w-12">Day {n}</span></div>)}
     </div>
   );
 }

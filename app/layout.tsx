@@ -4,11 +4,12 @@ import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart";
 import { Footer } from "@/components/footer";
 import { Header } from "@/components/header";
+import { Reveal } from "@/components/reveal";
 import { site } from "@/lib/site.ts";
 import "./globals.css";
 
 const instrument = localFont({ src: "../node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2", weight: "400 700", variable: "--font-instrument", display: "swap" });
-const newsreader = localFont({ src: "../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2", weight: "200 800", variable: "--font-newsreader", display: "swap" });
+const newsreader = localFont({ src: "./fonts/newsreader-latin.woff2", weight: "300 500", variable: "--font-newsreader", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Header />
           <main id="main">{children}</main>
           <Footer />
+          <Reveal />
         </CartProvider>
       </body>
     </html>

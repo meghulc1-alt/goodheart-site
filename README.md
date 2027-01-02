@@ -57,3 +57,10 @@ Paid orders appear in the Razorpay dashboard with the items and delivery address
 4. Run `npm run packs`. It needs Google Chrome and `pip install bpy pillow numpy`.
 
 The shop, categories, search, cart, checkout questions, evidence page and sitemap pick it up from there.
+
+## Keeping it smooth
+- Anything that follows the scroll goes through `lib/scroll.ts`. Measure in `onSize`, write in `onScroll`, never the other way round.
+- Nothing runs when nothing moves. A new animation loop must be able to stop itself.
+- Scroll effects move `transform` and `opacity` only. No clipping, masks, blurs or blends that change while the page scrolls.
+- Headlines that are uncovered once carry the class `up` (`components/reveal.tsx`).
+- After changing pack art, make the `-s.webp` copies in `public/packs/faces` again (520 px wide, 240 for the sides).

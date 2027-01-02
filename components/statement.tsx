@@ -1,8 +1,8 @@
 import Link from "next/link";
 
-/** Each word lifts out of the dark as the reader reaches it. Without scroll timelines, or with reduced motion, it is simply there. */
+/** Each phrase lifts out of the dark as the reader reaches it. Without scroll timelines, or with reduced motion, it is simply there. */
 function Words({ children, className = "" }: { children: string; className?: string }) {
-  return <p className={className}>{children.split(" ").map((w, i, all) => <span key={i} className="word" style={{ "--k": i % 11 } as React.CSSProperties}>{i < all.length - 1 ? `${w} ` : w}</span>)}</p>;
+  return <p className={className}>{(children.match(/(?:\S+\s*){1,5}/g) ?? []).map((w, i) => <span key={i} className="word" style={{ "--k": i } as React.CSSProperties}>{w}</span>)}</p>;
 }
 
 /** What Longwave believes, in type alone. The word "long" takes the whole width of the page to say, as you scroll. */

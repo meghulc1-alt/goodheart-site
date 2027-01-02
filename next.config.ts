@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  images: { formats: ["image/webp"], qualities: [75, 85], deviceSizes: [420, 640, 828, 1200, 1600, 2000] },
+  images: { formats: ["image/avif", "image/webp"], minimumCacheTTL: 2678400, qualities: [75, 85], deviceSizes: [420, 640, 828, 1200, 1600, 2000] },
   async headers() {
     return [
       {
@@ -13,6 +13,8 @@ const config: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      // Pack art and product pictures: kept for a day, and refreshed in the background after that.
+      { source: "/:dir(packs|product|brand)/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=2592000" }] },
     ];
   },
   // Old addresses keep working.

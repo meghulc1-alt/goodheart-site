@@ -48,7 +48,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const open = useCallback(() => { if (!sheet.current?.open) sheet.current?.showModal(); }, []);
   const close = () => sheet.current?.close();
 
-  const value: Ctx = {
+  const value = useMemo((): Ctx => ({
     ready, items, lines, count: countItems(items), open,
     add: (slug, qty = 1, pack, flavour) => {
       const item = makeItem(slug, pack, flavour, qty);
@@ -60,7 +60,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     set: (key, qty) => save(setQty(items, key, qty)),
     drop: (slug) => save(items.filter((i) => i.slug !== slug)),
     clear: () => save([]),
-  };
+  }), [ready, items, lines, open, save]);
 
   return (
     <CartContext.Provider value={value}>
